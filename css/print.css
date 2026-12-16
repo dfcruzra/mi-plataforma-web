@@ -1,0 +1,51 @@
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+  body > *:not(#print) {
+    display: none !important;
+  }
+  body,
+  #print {
+    display: block !important;
+    background: white !important;
+    color: #151a24 !important;
+    font:
+      11pt/1.6 Arial,
+      sans-serif;
+  }
+  #print * {
+    color: inherit;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+  #print h1 {
+    font-size: 25pt;
+    border-bottom: 2pt solid #172634;
+  }
+  #print h2 {
+    font-size: 17pt;
+    margin: 30pt 0 0;
+  }
+  #print .line {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #ccd2d8;
+    padding: 10pt 0;
+    break-inside: avoid;
+  }
+  #print .line:last-of-type {
+    font-size: 14pt;
+    font-weight: bold;
+  }
+  #print a {
+    display: block;
+    margin-top: 32pt;
+    font-size: 9pt;
+  }
+  #print pre {
+    white-space: pre-wrap;
+    font: inherit;
+  }
+}
