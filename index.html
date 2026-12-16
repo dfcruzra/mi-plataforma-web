@@ -1,443 +1,79 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07080d">
-<title>Shop-D · Crea tu tienda en línea y empieza a vender</title>
-<meta name="description" content="Shop-D: crea tu tienda, agenda citas y cotiza servicios desde un solo panel. Pedidos directos a tu WhatsApp.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<style>
-:root{--ac:#10b981;--bg:#07080d;--sf:#11131c;--bd:rgba(255,255,255,.08)}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:#e6e8ef;font-family:Inter,system-ui,sans-serif;min-height:100vh}
-h1,h2,h3,.fd{font-family:Sora,Inter,system-ui,sans-serif}
-.view[hidden]{display:none}
-#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
-main,header{position:relative;z-index:1}
-.glass{background:rgba(17,19,28,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:20px}
-.bento{position:relative;overflow:hidden;transition:border-color .25s,transform .25s}
-.bento::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(6,182,212,.14),transparent 60%)}
-.bento:hover::before{opacity:1}.bento:hover{border-color:rgba(6,182,212,.4)}
-.inp{width:100%;background:#0b0c13;border:1px solid var(--bd);border-radius:12px;padding:.6rem .8rem;color:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
-.inp:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
-select.inp option{background:#11131c}
-.lb{display:block;font-size:.75rem;color:#94a3b8;margin:.6rem 0 .25rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.65rem 1.1rem;border-radius:12px;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;border:1px solid transparent}
-.btn-p{background:linear-gradient(135deg,var(--ac),#06b6d4);color:#03130d}
-.btn-p:hover{transform:translateY(-2px);box-shadow:0 10px 30px -10px var(--ac)}
-.btn-g{background:rgba(255,255,255,.04);border-color:var(--bd);color:#e6e8ef}
-.btn-g:hover{background:rgba(255,255,255,.09)}
-.btn-d{background:rgba(239,68,68,.12);color:#fca5a5}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-:focus-visible{outline:2px solid #06b6d4;outline-offset:2px}
-.nl{padding:.45rem .8rem;border-radius:10px;color:#94a3b8;transition:color .2s,background .2s}
-.nl:hover{color:#fff}.nl.on{color:#fff;background:rgba(255,255,255,.07)}
-.tg{position:relative;display:inline-block;width:42px;height:24px;flex:none}
-.tg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;z-index:1}
-.tg span{position:absolute;inset:0;background:#262a3a;border-radius:99px;transition:background .25s}
-.tg span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s}
-.tg input:checked+span{background:var(--ac)}.tg input:checked+span::after{transform:translateX(18px)}
-.tg input:focus-visible+span{outline:2px solid #06b6d4;outline-offset:2px}
-.chip{padding:.4rem .9rem;border-radius:99px;border:1px solid var(--bd);font-size:.85rem;color:#94a3b8;transition:all .2s;cursor:pointer}
-.chip.on,.chip:hover{color:#fff;border-color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,transparent)}
-.ped{height:180px;width:100%;border-radius:16px;display:grid;place-items:center;position:relative;overflow:hidden;font-size:4rem;cursor:pointer;transition:transform .3s;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,transparent),#0b0c13 72%)}
-.ped::after{content:"";position:absolute;bottom:14px;left:25%;right:25%;height:10px;border-radius:50%;background:var(--c);filter:blur(10px);opacity:.55}
-.ped img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ped:hover{transform:translateY(-3px)}
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
-#ov.open{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;right:0;height:100%;width:100%;max-width:26rem;z-index:60;transform:translateX(100%);transition:transform .3s cubic-bezier(.22,.8,.3,1);border-radius:20px 0 0 20px;display:flex;flex-direction:column}
-#drawer.open{transform:none}
-#modal{position:fixed;left:50%;top:50%;z-index:60;width:calc(100% - 1.5rem);max-width:32rem;max-height:90vh;overflow:auto;transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:transform .25s ease-out,opacity .25s}
-#modal.open{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
-#toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,20px);opacity:0;z-index:70;padding:.7rem 1.1rem;border-radius:12px;transition:all .25s;pointer-events:none;max-width:90%}
-#toast.on{opacity:1;transform:translate(-50%,0)}
-.fl{animation:fl 6s ease-in-out infinite}
-@keyframes fl{50%{transform:translateY(-10px)}}
-.faq-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}
-.faq-b.open{grid-template-rows:1fr}.faq-b>div{overflow:hidden}
-.grad{background:linear-gradient(120deg,#10b981,#06b6d4,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
-</head>
-<body>
-<canvas id="bg" aria-hidden="true"></canvas>
-
-<header class="fixed top-0 inset-x-0 z-40 glass !rounded-none border-x-0 border-t-0">
-  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3">
-    <a href="#home" class="flex items-center gap-2 fd font-semibold text-lg" aria-label="Shop-D, ir al inicio">
-      <!-- Logo: bolsa de compras + "D" geométrica + rayo de comercio digital -->
-      <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="4" y1="38" x2="38" y2="4"><stop offset="0" stop-color="#10b981"/><stop offset=".55" stop-color="#06b6d4"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
-        <path d="M8 15h24l-2 18a3 3 0 0 1-3 2.7H13a3 3 0 0 1-3-2.7z" fill="#0d0f17" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M14 15v-2.5a6 6 0 0 1 12 0V15" stroke="url(#lg)" stroke-width="2" stroke-linecap="round"/>
-        <path d="M16 21h3.5a4.5 4.5 0 0 1 0 9H16z" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M33 2l-5.5 8H31l-3 6.5 8-9.5h-4z" fill="url(#lg)"/>
-      </svg>
-      <span>Shop-<span class="grad">D</span></span>
-    </a>
-    <nav id="nav" class="hidden md:flex gap-1 ml-6 text-sm" aria-label="Principal"></nav>
-    <div class="ml-auto flex items-center gap-2">
-      <button id="cartBtn" class="btn btn-g !py-2" data-act="cart" aria-label="Abrir carrito">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
-        <span id="cc" class="text-sm">0</span>
-      </button>
-      <button class="btn btn-g !py-2 md:hidden" data-act="menu" aria-label="Menú" aria-expanded="false" id="menuBtn">☰</button>
-    </div>
-  </div>
-  <nav id="navm" class="hidden px-4 pb-3 flex-col text-sm" aria-label="Móvil"></nav>
-</header>
-
-<main>
-  <section id="v-home" class="view" hidden></section>
-  <section id="v-admin" class="view" hidden></section>
-  <section id="v-store" class="view" hidden></section>
-  <section id="v-services" class="view" hidden></section>
-</main>
-
-<div id="ov" data-act="close"></div>
-<aside id="drawer" class="glass" aria-label="Carrito" role="dialog" aria-modal="true" aria-hidden="true"></aside>
-<div id="modal" class="glass p-6" role="dialog" aria-modal="true" aria-hidden="true"></div>
-<div id="toast" class="glass" role="status" aria-live="polite"></div>
-<noscript><p style="padding:6rem 1rem;text-align:center">Shop-D necesita JavaScript activado para funcionar.</p></noscript>
-
-<script>
-/* ================= ESTADO + PERSISTENCIA (localStorage) =================
-   MIGRACIÓN A LA NUEVA NUBE: reemplazar load()/save() por llamadas a tu API
-   (Supabase / Firebase / backend propio) manteniendo la misma forma del objeto S. */
-const KEY='shopd:v1',RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const D={
-  cfg:{name:'Mi Tienda',slogan:'Calidad que se nota en cada detalle',wa:'573001234567',cur:'COP',accent:'#10b981',ship:12000,free:250000},
-  mods:{shop:true,agenda:true,quote:true},
-  pay:{stripe:{on:false,key:''},mp:{on:false,key:''},wompi:{on:false,key:''},wa:{on:true,key:''}},
-  products:[
-    {id:'p1',name:'Auriculares Studio Pro',cat:'Audio',price:389000,stock:14,img:'',vars:'Negro,Plata',icon:'🎧',color:'#8b5cf6'},
-    {id:'p2',name:'Reloj Inteligente Orbit',cat:'Tecnología',price:529000,stock:9,img:'',vars:'40 mm,44 mm',icon:'⌚',color:'#06b6d4'},
-    {id:'p3',name:'Mochila Urbana Impermeable',cat:'Accesorios',price:215000,stock:20,img:'',vars:'Gris,Azul noche',icon:'🎒',color:'#10b981'},
-    {id:'p4',name:'Teclado Mecánico Compacto',cat:'Tecnología',price:289000,stock:12,img:'',vars:'Switch rojo,Switch azul',icon:'⌨️',color:'#f59e0b'},
-    {id:'p5',name:'Lámpara de Escritorio Aura',cat:'Hogar',price:149000,stock:18,img:'',vars:'',icon:'💡',color:'#ec4899'},
-    {id:'p6',name:'Botella Térmica Acero 750 ml',cat:'Accesorios',price:79000,stock:30,img:'',vars:'Negro,Verde,Blanco',icon:'🧴',color:'#14b8a6'}
-  ],
-  bookings:[],orders:[],quotes:[],cart:[]
-};
-let S=load();
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.cfg)return{...structuredClone(D),...r,cfg:{...D.cfg,...r.cfg},mods:{...D.mods,...r.mods},pay:{...D.pay,...r.pay}}}catch(e){}return structuredClone(D)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar: almacenamiento lleno')}}
-
-/* ================= UTILIDADES ================= */
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LOC={COP:'es-CO',USD:'en-US',MXN:'es-MX'};
-const money=n=>new Intl.NumberFormat(LOC[S.cfg.cur],{style:'currency',currency:S.cfg.cur,maximumFractionDigits:S.cfg.cur==='COP'?0:2}).format(n);
-const safeUrl=u=>/^https?:\/\//i.test(u)?u:'';
-const digits=s=>String(s||'').replace(/\D/g,'');
-const uid=()=>Math.random().toString(36).slice(2,9);
-const pad=n=>String(n).padStart(2,'0');
-const isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const waLink=t=>`https://wa.me/${digits(S.cfg.wa)}?text=${encodeURIComponent(t)}`;
-const FX=()=>({COP:1,USD:.00025,MXN:.0045}[S.cfg.cur]); // Servicios/cotizador definidos en COP y convertidos
-let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2800)}
-function setPath(p,v){const k=p.split('.');let o=S;while(k.length>1)o=o[k.shift()];o[k[0]]=v}
-const ui={q:'',cat:'Todas',edit:null,sv:'agenda',date:null,slot:null,svc:0,done:null};
-let qs={step:0,t:0,s:0,e:[],u:false};
-const applyTheme=()=>document.documentElement.style.setProperty('--ac',/^#[0-9a-f]{6}$/i.test(S.cfg.accent)?S.cfg.accent:'#10b981');
-
-/* ================= ROUTER + NAV ================= */
-const NAV=[['home','Inicio'],['admin','Mi tienda'],['store','Tienda'],['services','Servicios']];
-const R={};let cur='home';
-function paintNav(){
-  const h=NAV.filter(([v])=>v==='store'?S.mods.shop:v==='services'?(S.mods.agenda||S.mods.quote):true)
-    .map(([v,l])=>`<a href="#${v}" class="nl ${v===cur?'on':''}" ${v===cur?'aria-current="page"':''}>${l}</a>`).join('');
-  $('#nav').innerHTML=h;$('#navm').innerHTML=h;
-  $('#cartBtn').style.display=S.mods.shop?'':'none';
-  $('#cc').textContent=S.cart.reduce((a,i)=>a+i.q,0);
-}
-function show(v){
-  if(!NAV.some(n=>n[0]===v))v='home';cur=v;closeAll();
-  $$('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
-  R[v]();paintNav();scrollTo(0,0);
-  if(window.gsap&&!RM)gsap.fromTo('#v-'+v,{opacity:0,y:16},{opacity:1,y:0,duration:.35,ease:'power2.out',clearProps:'all'});
-  if(v==='home')initHome();
-}
-addEventListener('hashchange',()=>show(location.hash.slice(1)));
-const go=v=>{location.hash===('#'+v)?show(v):location.hash=v};
-
-/* ================= OVERLAYS ================= */
-function openOv(){$('#ov').classList.add('open')}
-function closeAll(){['#drawer','#modal'].forEach(s=>{$(s).classList.remove('open');$(s).setAttribute('aria-hidden','true')});$('#ov').classList.remove('open')}
-function openModal(h){const m=$('#modal');m.innerHTML=h;m.classList.add('open');m.setAttribute('aria-hidden','false');$('#drawer').classList.remove('open');openOv();const f=$('button,input,select',m);f&&f.focus()}
-addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-
-/* ================= FONDO CANVAS (red de partículas + ondas) ================= */
-(()=>{const c=$('#bg'),x=c.getContext('2d');let W,H,P=[],m={x:-999,y:-999},t=0;
-function rs(){W=c.width=innerWidth;H=c.height=innerHeight;const n=Math.min(110,Math.floor(W*H/14000));P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*1.6+.6}))}
-function f(){x.clearRect(0,0,W,H);t+=.004;
-  for(let k=0;k<3;k++){x.beginPath();for(let i=0;i<=W;i+=20){const y=H*.8+Math.sin(i*.006+t*(k+1))*28+k*22;i?x.lineTo(i,y):x.moveTo(i,y)}x.strokeStyle=['rgba(16,185,129,.10)','rgba(6,182,212,.08)','rgba(139,92,246,.10)'][k];x.lineWidth=1.5;x.stroke()}
-  for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
-    const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);if(d>0&&d<120){p.x+=dx/d*1.2;p.y+=dy/d*1.2}
-    x.fillStyle='rgba(110,231,183,.7)';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
-  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){x.strokeStyle=`rgba(6,182,212,${.2*(1-d/120)})`;x.lineWidth=.8;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
-  if(!RM&&!document.hidden)requestAnimationFrame(f)}
-addEventListener('resize',()=>{rs();RM&&f()});addEventListener('pointermove',e=>{m.x=e.clientX;m.y=e.clientY});
-document.addEventListener('visibilitychange',()=>!document.hidden&&!RM&&requestAnimationFrame(f));
-rs();f()})();
-
-/* Brillo en tarjetas Bento + hover magnético */
-document.addEventListener('pointermove',e=>{
-  const b=e.target.closest?.('.bento');if(b){const r=b.getBoundingClientRect();b.style.setProperty('--mx',e.clientX-r.left+'px');b.style.setProperty('--my',e.clientY-r.top+'px')}
-  const g=e.target.closest?.('.mag');if(g&&window.gsap&&!RM){const r=g.getBoundingClientRect();gsap.to(g,{x:(e.clientX-r.left-r.width/2)*.2,y:(e.clientY-r.top-r.height/2)*.25,duration:.3})}
-});
-document.addEventListener('pointerout',e=>{const g=e.target.closest?.('.mag');if(g&&window.gsap)gsap.to(g,{x:0,y:0,duration:.4})});
-
-/* ================= VISTA 1: INICIO ================= */
-const FAQ=[
- ['¿Necesito saber programar?','No. Cambias el nombre, los productos, los colores y los módulos desde el panel y la tienda se actualiza al instante.'],
- ['¿Dónde se guardan mis datos?','En el navegador de este dispositivo (localStorage). Para publicar con varios dispositivos se conecta una base de datos en la nube; el código ya deja marcado dónde.'],
- ['¿Cómo recibo los pagos?','El pago por WhatsApp o contraentrega funciona de inmediato. Stripe, MercadoPago y Wompi quedan configurados y visibles en el checkout, listos para conectar su API en el servidor.'],
- ['¿Puedo ocultar lo que no uso?','Sí. Activa o apaga E-Commerce, Agenda de Citas y Cotizador; la tienda pública solo muestra los módulos encendidos.'],
- ['¿Funciona en el celular?','Sí. Todo el diseño es responsivo y se puede usar desde el teléfono, tanto para vender como para administrar.']
-];
-R.home=()=>{
-  const st=[['Productos publicados',S.products.length],['Pedidos recibidos',S.orders.length],['Citas agendadas',S.bookings.length],['Cotizaciones enviadas',S.quotes.length]];
-  const mods=[['🛍️','E-Commerce','Catálogo, carrito, checkout y pedidos listos para tu WhatsApp.'],['📅','Agenda de Citas','Tus clientes reservan servicio, fecha y hora sin escribirte primero.'],['🧮','Cotizador de Servicios','Presupuesto preliminar por pasos para trabajos a medida.'],['💳','Pasarelas de Pago','Stripe, MercadoPago, Wompi o pago por WhatsApp en el mismo checkout.']];
-  $('#v-home').innerHTML=`
-  <div class="max-w-7xl mx-auto px-4 pt-32 pb-16 grid lg:grid-cols-2 gap-10 items-center">
-    <div>
-      <p class="hx inline-block glass !rounded-full px-4 py-1.5 text-sm text-emerald-300 mb-5">Tu negocio, en línea hoy mismo</p>
-      <h1 class="hx text-4xl sm:text-6xl font-bold leading-[1.05]">Vende, agenda y cotiza desde <span class="grad">una sola plataforma</span></h1>
-      <p class="hx mt-5 text-lg text-slate-400 max-w-xl">Shop-D reúne tu tienda, tus citas y tus presupuestos. Configura todo en minutos y recibe cada pedido directo en tu WhatsApp.</p>
-      <div class="hx mt-8 flex flex-wrap gap-3">
-        <a href="#admin" class="btn btn-p mag text-base">Crear mi tienda ahora</a>
-        <a href="#store" class="btn btn-g mag text-base">Ver tienda activa</a>
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09090b" />
+    <title>Shop-D · Comercio y servicios</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" id="style" />
+    <link rel="stylesheet" href="css/themes.css" />
+    <link rel="stylesheet" href="css/print.css" />
+    <script
+      defer
+      src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"
+    ></script>
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <a class="brand" href="#home"
+          ><svg
+            width="37"
+            height="39"
+            viewBox="0 0 42 44"
+            fill="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#10b981" />
+                <stop offset=".52" stop-color="#06b6d4" />
+                <stop offset="1" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+            <path d="M6 12h23l5 24q1 5-5 5H6q-5 0-4-5Z" fill="url(#g)" />
+            <path
+              d="M11 15V9a6.5 6.5 0 0 1 13 0v6"
+              stroke="#47dfbf"
+              stroke-width="3"
+            />
+            <path
+              d="M13 20h4a7 7 0 0 1 0 14h-4Z"
+              stroke="#09090b"
+              stroke-width="3.4"
+            />
+            <path
+              d="M35 2Q35 9 42 10Q35 11 35 18Q34 11 28 10Q34 9 35 2"
+              fill="white"
+            /></svg
+          >Shop-D</a
+        >
+        <nav></nav>
+        <div id="tools"></div>
       </div>
-    </div>
-    <div class="grid grid-cols-2 gap-4">${st.map((s,i)=>`<div class="glass bento p-5 hx ${i%2?'fl':''}" style="animation-delay:${i*.7}s"><div class="fd text-4xl font-bold grad">${s[1]}</div><p class="mt-1 text-sm text-slate-400">${s[0]}</p></div>`).join('')}</div>
-  </div>
-  <div class="max-w-7xl mx-auto px-4 py-12">
-    <h2 class="rv text-3xl fd font-semibold">Todo lo que tu negocio necesita</h2>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">${mods.map(m=>`<article class="rv glass bento p-5"><div class="text-3xl">${m[0]}</div><h3 class="mt-3 font-semibold">${m[1]}</h3><p class="mt-1 text-sm text-slate-400">${m[2]}</p></article>`).join('')}</div>
-  </div>
-  <div class="max-w-3xl mx-auto px-4 py-12 pb-24">
-    <h2 class="rv text-3xl fd font-semibold">Preguntas frecuentes</h2>
-    <div class="mt-6 space-y-3">${FAQ.map((f,i)=>`<div class="rv glass"><button class="w-full text-left p-4 flex justify-between gap-4 font-medium" data-act="faq" aria-expanded="false" aria-controls="fq${i}">${f[0]}<span aria-hidden="true">+</span></button><div class="faq-b" id="fq${i}"><div><p class="px-4 pb-4 text-slate-400">${f[1]}</p></div></div></div>`).join('')}</div>
-  </div>`;
-};
-function initHome(){
-  if(!window.gsap||RM)return;
-  gsap.from('.hx',{opacity:0,y:28,duration:.7,stagger:.1,ease:'power3.out',clearProps:'all'});
-  if(window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);ScrollTrigger.getAll().forEach(t=>t.kill());
-    $$('.rv').forEach(el=>gsap.from(el,{opacity:0,y:24,duration:.6,ease:'power2.out',clearProps:'all',scrollTrigger:{trigger:el,start:'top 90%',once:true}}))}
-}
-
-/* ================= VISTA 2: PANEL BENTO ================= */
-const PM=[['stripe','Stripe','Clave pública (pk_live_…)'],['mp','MercadoPago','Public Key (APP_USR-…)'],['wompi','Wompi','Llave pública (pub_prod_…)'],['wa','Pago por WhatsApp / Contraentrega','Instrucciones (ej. Nequi 300 000 0000)']];
-const tg=(k,on)=>`<label class="tg"><input type="checkbox" data-k="${k}" ${on?'checked':''} aria-label="Activar"><span></span></label>`;
-R.admin=()=>{
-  const c=S.cfg,m=S.mods,e=S.products.find(p=>p.id===ui.edit)||{};
-  $('#v-admin').innerHTML=`<div class="max-w-7xl mx-auto px-4 pt-24 pb-16">
-  <h2 class="text-3xl fd font-semibold">Panel de tu tienda</h2>
-  <p class="text-slate-400 mt-1">Cada cambio se guarda al instante y se refleja en la tienda pública.</p>
-  <div class="grid lg:grid-cols-3 gap-4 mt-6">
-   <section class="glass bento p-5"><h3 class="font-semibold fd">Identidad</h3>
-     <label class="lb" for="i1">Nombre de la tienda</label><input id="i1" class="inp" data-k="cfg.name" maxlength="40" value="${esc(c.name)}">
-     <label class="lb" for="i2">Eslogan</label><input id="i2" class="inp" data-k="cfg.slogan" maxlength="80" value="${esc(c.slogan)}">
-     <label class="lb" for="i3">WhatsApp (con código de país)</label><input id="i3" class="inp" data-k="cfg.wa" inputmode="tel" value="${esc(c.wa)}">
-     <div class="grid grid-cols-2 gap-3"><div><label class="lb" for="i4">Moneda</label><select id="i4" class="inp" data-k="cfg.cur">${['COP','USD','MXN'].map(x=>`<option ${x===c.cur?'selected':''}>${x}</option>`).join('')}</select></div>
-     <div><label class="lb" for="i5">Color de acento</label><input id="i5" type="color" class="inp !p-1 h-[42px]" data-k="cfg.accent" value="${esc(c.accent)}"></div>
-     <div><label class="lb" for="i6">Envío</label><input id="i6" type="number" min="0" class="inp" data-k="cfg.ship" value="${+c.ship}"></div>
-     <div><label class="lb" for="i7">Envío gratis desde</label><input id="i7" type="number" min="0" class="inp" data-k="cfg.free" value="${+c.free}"></div></div>
-     <p class="text-xs text-slate-500 mt-3">Los precios de tus productos se interpretan en la moneda elegida.</p>
-   </section>
-   <section class="glass bento p-5"><h3 class="font-semibold fd">Módulos activos</h3>
-     ${[['shop','E-Commerce','Catálogo, carrito y checkout'],['agenda','Agenda de Citas','Reservas con fecha y hora'],['quote','Cotizador de Proyectos','Presupuesto por pasos']].map(x=>`<div class="flex items-center justify-between gap-3 mt-4"><div><p class="font-medium">${x[1]}</p><p class="text-xs text-slate-500">${x[2]}</p></div>${tg('mods.'+x[0],m[x[0]])}</div>`).join('')}
-     <a href="#store" class="btn btn-g w-full mt-6">Ver mi tienda pública</a>
-   </section>
-   <section class="glass bento p-5"><h3 class="font-semibold fd">Pasarelas de pago</h3>
-     <p class="text-xs text-slate-500 mt-1">Usa solo claves <b>públicas</b>. Las claves secretas van siempre en tu servidor.</p>
-     ${PM.map(p=>`<div class="mt-3"><div class="flex items-center justify-between"><span class="font-medium text-sm">${p[1]}</span>${tg('pay.'+p[0]+'.on',S.pay[p[0]].on)}</div><input class="inp mt-1.5" data-k="pay.${p[0]}.key" placeholder="${esc(p[2])}" value="${esc(S.pay[p[0]].key)}" aria-label="${esc(p[1])}"></div>`).join('')}
-   </section>
-   <section class="glass bento p-5 lg:col-span-3"><h3 class="font-semibold fd">Productos y servicios (${S.products.length})</h3>
-     <div class="grid lg:grid-cols-[22rem_1fr] gap-6 mt-3">
-      <div><p class="text-sm text-emerald-300">${ui.edit?'Editando producto':'Nuevo producto'}</p>
-       <label class="lb" for="pn">Nombre</label><input id="pn" class="inp" maxlength="60" value="${esc(e.name)}">
-       <div class="grid grid-cols-2 gap-3"><div><label class="lb" for="pc">Categoría</label><input id="pc" class="inp" maxlength="24" value="${esc(e.cat)}"></div><div><label class="lb" for="pp">Precio</label><input id="pp" type="number" min="0" class="inp" value="${e.price??''}"></div>
-       <div><label class="lb" for="ps">Stock</label><input id="ps" type="number" min="0" class="inp" value="${e.stock??''}"></div><div><label class="lb" for="pe">Ícono (emoji)</label><input id="pe" class="inp" maxlength="4" value="${esc(e.icon||'🛍️')}"></div></div>
-       <label class="lb" for="pi">URL de imagen (opcional, https)</label><input id="pi" class="inp" value="${esc(e.img)}">
-       <label class="lb" for="pv">Variantes / tallas (separadas por coma)</label><input id="pv" class="inp" value="${esc(e.vars)}">
-       <label class="lb" for="pcol">Color del pedestal</label><input id="pcol" type="color" class="inp !p-1 h-[42px]" value="${esc(e.color||'#10b981')}">
-       <div class="flex gap-2 mt-4"><button class="btn btn-p flex-1" data-act="psave">${ui.edit?'Guardar cambios':'Agregar producto'}</button>${ui.edit?'<button class="btn btn-g" data-act="pcancel">Cancelar</button>':''}</div></div>
-      <div class="grid sm:grid-cols-2 gap-3 content-start">${S.products.length?S.products.map(p=>`<div class="flex items-center gap-3 p-3 rounded-xl border border-white/10 bg-white/[.03]"><span class="text-2xl w-10 h-10 grid place-items-center rounded-lg" style="background:${esc(p.color)}33">${esc(p.icon)}</span><div class="min-w-0 flex-1"><p class="truncate font-medium text-sm">${esc(p.name)}</p><p class="text-xs text-slate-500">${esc(p.cat)} · ${money(p.price)} · Stock ${p.stock}</p></div><button class="btn btn-g !p-2 text-xs" data-act="pedit" data-id="${p.id}">Editar</button><button class="btn btn-d !p-2 text-xs" data-act="pdel" data-id="${p.id}" aria-label="Eliminar ${esc(p.name)}">Borrar</button></div>`).join(''):'<p class="text-slate-500">Aún no tienes productos. Agrega el primero con el formulario.</p>'}</div>
-     </div></section>
-  </div></div>`;
-};
-
-/* ================= VISTA 3: TIENDA PÚBLICA ================= */
-const offMsg=n=>`<div class="max-w-xl mx-auto px-4 pt-40 text-center"><h2 class="fd text-2xl font-semibold">${n} está desactivado</h2><p class="text-slate-400 mt-2">Actívalo desde el panel de tu tienda para mostrarlo al público.</p><a href="#admin" class="btn btn-p mt-6">Ir al panel</a></div>`;
-R.store=()=>{
-  const el=$('#v-store');if(!S.mods.shop){el.innerHTML=offMsg('El E-Commerce');return}
-  const cats=['Todas',...new Set(S.products.map(p=>p.cat))];if(!cats.includes(ui.cat))ui.cat='Todas';
-  el.innerHTML=`<div class="max-w-7xl mx-auto px-4 pt-24 pb-16">
-   <div class="glass p-6 sm:p-8"><h1 class="fd text-3xl sm:text-4xl font-bold">${esc(S.cfg.name)}</h1><p class="text-slate-400 mt-1">${esc(S.cfg.slogan)}</p></div>
-   <div class="flex flex-wrap gap-3 items-center mt-6"><input id="q" class="inp sm:max-w-xs" type="search" placeholder="Buscar productos…" aria-label="Buscar productos" value="${esc(ui.q)}">
-   <div class="flex flex-wrap gap-2" role="group" aria-label="Categorías">${cats.map(c=>`<button class="chip ${c===ui.cat?'on':''}" data-act="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
-   <div id="grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-6"></div></div>`;
-  drawGrid();
-};
-function drawGrid(){
-  const q=ui.q.toLowerCase(),L=S.products.filter(p=>(ui.cat==='Todas'||p.cat===ui.cat)&&(p.name+' '+p.cat).toLowerCase().includes(q));
-  $('#grid').innerHTML=L.length?L.map(p=>`<article class="glass bento p-4 flex flex-col">
-    <button class="ped" style="--c:${esc(p.color)}" data-act="prod" data-id="${p.id}" aria-label="Ver detalle de ${esc(p.name)}">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()">`:`<span aria-hidden="true">${esc(p.icon)}</span>`}</button>
-    <span class="text-xs text-slate-500 mt-3">${esc(p.cat)}</span><h3 class="font-semibold leading-snug">${esc(p.name)}</h3>
-    <div class="mt-auto pt-3 flex items-center justify-between"><span class="fd font-semibold">${money(p.price)}</span>${p.stock>0?`<button class="btn btn-p !py-1.5 text-sm" data-act="prod" data-id="${p.id}">Agregar</button>`:'<span class="text-xs text-rose-300">Agotado</span>'}</div></article>`).join(''):'<p class="text-slate-400 col-span-full">No hay productos que coincidan. Prueba otra búsqueda o categoría.</p>';
-}
-function openProd(id){
-  const p=S.products.find(x=>x.id===id);if(!p)return;const v=p.vars.split(',').map(s=>s.trim()).filter(Boolean);
-  openModal(`<div class="ped !h-44" style="--c:${esc(p.color)}">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}">`:`<span aria-hidden="true">${esc(p.icon)}</span>`}</div>
-   <p class="text-xs text-slate-500 mt-4">${esc(p.cat)}</p><h3 class="fd text-xl font-semibold">${esc(p.name)}</h3><p class="fd text-lg mt-1">${money(p.price)}</p>
-   <p class="text-xs mt-1 ${p.stock>0?'text-slate-500':'text-rose-300'}">${p.stock>0?p.stock+' disponibles':'Agotado'}</p>
-   ${v.length?`<label class="lb" for="mv">Variante</label><select id="mv" class="inp">${v.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:''}
-   <label class="lb" for="mq">Cantidad</label><input id="mq" class="inp" type="number" min="1" max="${p.stock}" value="1">
-   <div class="flex gap-2 mt-5"><button class="btn btn-p flex-1" data-act="add" data-id="${p.id}" ${p.stock>0?'':'disabled'}>Agregar al carrito</button><button class="btn btn-g" data-act="close">Cerrar</button></div>`);
-}
-/* ---- Carrito ---- */
-function totals(){
-  S.cart=S.cart.filter(i=>S.products.some(p=>p.id===i.pid));
-  const L=S.cart.map(i=>({...i,p:S.products.find(p=>p.id===i.pid)})),sub=L.reduce((a,i)=>a+i.p.price*i.q,0),env=!L.length||sub>=S.cfg.free?0:S.cfg.ship;
-  return{L,sub,env,tot:sub+env};
-}
-function drawCart(){
-  const t=totals(),d=$('#drawer');paintNav();
-  d.innerHTML=`<div class="p-5 flex justify-between items-center border-b border-white/10"><h3 class="fd font-semibold text-lg">Tu carrito</h3><button class="btn btn-g !p-2" data-act="close" aria-label="Cerrar carrito">✕</button></div>
-  <div class="flex-1 overflow-auto p-5 space-y-3">${t.L.length?t.L.map((i,n)=>`<div class="flex gap-3 items-center"><span class="text-2xl w-12 h-12 grid place-items-center rounded-lg" style="background:${esc(i.p.color)}33">${esc(i.p.icon)}</span><div class="flex-1 min-w-0"><p class="text-sm font-medium truncate">${esc(i.p.name)}</p><p class="text-xs text-slate-500">${esc(i.v)} ${money(i.p.price)}</p></div>
-    <div class="flex items-center gap-1"><button class="btn btn-g !p-1.5 w-8" data-act="qty" data-n="${n}" data-d="-1" aria-label="Quitar uno">−</button><span class="w-6 text-center text-sm">${i.q}</span><button class="btn btn-g !p-1.5 w-8" data-act="qty" data-n="${n}" data-d="1" aria-label="Agregar uno">+</button></div></div>`).join(''):'<p class="text-slate-400 text-center mt-10">Tu carrito está vacío.<br>Explora la tienda y agrega tu primer producto.</p>'}</div>
-  <div class="p-5 border-t border-white/10 text-sm space-y-1"><div class="flex justify-between"><span class="text-slate-400">Subtotal</span><span>${money(t.sub)}</span></div><div class="flex justify-between"><span class="text-slate-400">Envío</span><span>${t.L.length?(t.env?money(t.env):'Gratis'):'—'}</span></div><div class="flex justify-between fd text-lg font-semibold pt-1"><span>Total</span><span>${money(t.tot)}</span></div>
-  <button class="btn btn-p w-full mt-3" data-act="checkout" ${t.L.length?'':'disabled'}>Finalizar compra</button></div>`;
-}
-function openCart(){drawCart();const d=$('#drawer');d.classList.add('open');d.setAttribute('aria-hidden','false');$('#modal').classList.remove('open');openOv()}
-function checkout(){
-  const t=totals();if(!t.L.length)return;const on=PM.filter(p=>S.pay[p[0]].on);
-  openModal(`<h3 class="fd text-xl font-semibold">Finalizar compra</h3>
-  <p class="text-sm text-slate-400 mt-1">${t.L.length} producto(s) · Total <b class="text-white">${money(t.tot)}</b></p>
-  <label class="lb" for="cn">Nombre completo</label><input id="cn" class="inp" autocomplete="name" maxlength="60">
-  <label class="lb" for="cp">Teléfono / WhatsApp</label><input id="cp" class="inp" inputmode="tel" autocomplete="tel" maxlength="20">
-  <label class="lb" for="ca">Dirección de entrega</label><input id="ca" class="inp" autocomplete="street-address" maxlength="120">
-  <fieldset class="mt-4"><legend class="lb">Método de pago</legend>${on.length?on.map((p,i)=>`<label class="flex items-center gap-3 p-3 mb-2 rounded-xl border border-white/10 cursor-pointer"><input type="radio" name="pm" value="${p[0]}" ${i?'':'checked'}><span class="text-sm">${p[1]}${p[0]==='wa'&&S.pay.wa.key?`<span class="block text-xs text-slate-500">${esc(S.pay.wa.key)}</span>`:''}</span></label>`).join(''):'<p class="text-sm text-rose-300">El negocio aún no activó métodos de pago.</p>'}</fieldset>
-  <div class="flex gap-2 mt-4"><button class="btn btn-p flex-1" data-act="pay" ${on.length?'':'disabled'}>Confirmar pedido</button><button class="btn btn-g" data-act="close">Cancelar</button></div>`);
-}
-/* ---- PASARELAS: punto único de integración ----
-   Conecta aquí tu backend (nunca pongas claves secretas en este archivo):
-   · Stripe:      POST /api/stripe/checkout-session  → redirigir a session.url
-   · MercadoPago: POST /api/mp/preference            → redirigir a init_point
-   · Wompi:       firma de integridad en servidor    → https://checkout.wompi.co/p/
-   La orden ya llega estructurada (items, totales, cliente) para enviarla tal cual. */
-async function iniciarPasarela(metodo,orden){
-  return{ok:true,pendiente:metodo!=='wa'};
-}
-async function pay(){
-  const t=totals();if(!t.L.length)return;const g=i=>$('#'+i).value.trim();
-  const n=g('cn'),ph=g('cp'),ad=g('ca'),mt=($('input[name=pm]:checked')||{}).value;
-  if(n.length<3||digits(ph).length<7||ad.length<5||!mt)return toast('Revisa nombre, teléfono (mín. 7 dígitos), dirección y método de pago');
-  const o={id:'SD-'+Date.now().toString(36).toUpperCase(),fecha:new Date().toISOString(),cliente:{n,ph,ad},metodo:mt,items:t.L.map(i=>({id:i.pid,nombre:i.p.name,v:i.v,q:i.q,precio:i.p.price})),sub:t.sub,env:t.env,total:t.tot,estado:'pendiente'};
-  const msg=`*Nuevo pedido ${o.id}* — ${S.cfg.name}\n`+o.items.map(i=>`• ${i.q}× ${i.nombre}${i.v?' ('+i.v+')':''} — ${money(i.precio*i.q)}`).join('\n')+`\nSubtotal: ${money(o.sub)}\nEnvío: ${o.env?money(o.env):'Gratis'}\n*Total: ${money(o.total)}*\nPago: ${PM.find(p=>p[0]===mt)[1]}\nCliente: ${n}\nTel: ${ph}\nDirección: ${ad}`;
-  if(!digits(S.cfg.wa))return toast('Falta configurar el WhatsApp del negocio en el panel');
-  let r;try{r=await iniciarPasarela(mt,o)}catch(e){return toast('No se pudo iniciar el pago. Intenta de nuevo.')}
-  if(!r.ok)return toast('El pago no se completó');
-  t.L.forEach(i=>{i.p.stock=Math.max(0,i.p.stock-i.q)});S.orders.push(o);S.cart=[];save();paintNav();
-  if(mt==='wa')window.open(waLink(msg),'_blank','noopener');
-  openModal(`<div class="text-center"><div class="text-5xl">✅</div><h3 class="fd text-xl font-semibold mt-2">¡Pedido ${esc(o.id)} registrado!</h3>
-   <p class="text-slate-400 text-sm mt-2">${r.pendiente?'Esta pasarela aún no está conectada al servidor. Envía tu pedido por WhatsApp para coordinar el pago.':'Te contactaremos por WhatsApp para coordinar la entrega.'}</p>
-   <a class="btn btn-p w-full mt-5" href="${esc(waLink(msg))}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a><button class="btn btn-g w-full mt-2" data-act="close">Seguir comprando</button></div>`);
-  if(cur==='store')R.store();
-}
-
-/* ================= VISTA 4: SERVICIOS ================= */
-const SVC=[['Consultoría inicial','30 min',0],['Asesoría personalizada','60 min',80000],['Visita técnica','90 min',120000],['Sesión de seguimiento','45 min',50000]];
-const SLOTS=['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'];
-R.services=()=>{
-  const el=$('#v-services'),a=S.mods.agenda,q=S.mods.quote;
-  if(!a&&!q){el.innerHTML=offMsg('Servicios');return}
-  if(ui.sv==='agenda'&&!a)ui.sv='quote';if(ui.sv==='quote'&&!q)ui.sv='agenda';
-  el.innerHTML=`<div class="max-w-4xl mx-auto px-4 pt-24 pb-16"><h2 class="fd text-3xl font-semibold">Servicios de ${esc(S.cfg.name)}</h2><p class="text-slate-400 mt-1">Reserva una cita o pide un presupuesto sin vueltas.</p>
-  ${a&&q?`<div class="flex gap-2 mt-5"><button class="chip ${ui.sv==='agenda'?'on':''}" data-act="sv" data-v="agenda">Agenda de citas</button><button class="chip ${ui.sv==='quote'?'on':''}" data-act="sv" data-v="quote">Cotizador</button></div>`:''}
-  <div class="glass p-5 sm:p-7 mt-5" id="svb"></div></div>`;
-  ui.sv==='agenda'?rAgenda():rQuote();
-};
-function rAgenda(){
-  const days=[];const d=new Date();for(let n=0;days.length<12&&n<30;n++){if(d.getDay()!==0)days.push(new Date(d));d.setDate(d.getDate()+1)}
-  if(!ui.date||!days.some(x=>isoD(x)===ui.date))ui.date=isoD(days[0]);
-  if(ui.done){const b=ui.done,m=`Hola, agendé una cita (${b.id}): ${SVC[b.svc][0]} el ${b.date} a las ${b.slot}. Soy ${b.name}.`;
-    $('#svb').innerHTML=`<div class="text-center py-6"><div class="text-5xl">📅</div><h3 class="fd text-xl font-semibold mt-2">¡Cita confirmada!</h3><p class="text-slate-400 mt-2">${esc(SVC[b.svc][0])} · ${esc(b.date)} · ${esc(b.slot)}</p><a class="btn btn-p mt-5" target="_blank" rel="noopener" href="${esc(waLink(m))}">Avisar por WhatsApp</a> <button class="btn btn-g mt-5" data-act="newb">Agendar otra</button></div>`;return}
-  const taken=S.bookings.filter(b=>b.date===ui.date).map(b=>b.slot),now=new Date(),hm=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  $('#svb').innerHTML=`<h3 class="fd font-semibold">1. Elige el servicio</h3><div class="grid sm:grid-cols-2 gap-2 mt-3">${SVC.map((s,i)=>`<button class="chip !rounded-xl !text-left !p-3 ${i===ui.svc?'on':''}" data-act="svc" data-i="${i}"><b class="block text-white">${s[0]}</b>${s[1]} · ${s[2]?money(s[2]*FX()):'Sin costo'}</button>`).join('')}</div>
-  <h3 class="fd font-semibold mt-6">2. Fecha</h3><div class="flex gap-2 overflow-x-auto pb-2 mt-3">${days.map(x=>`<button class="chip whitespace-nowrap ${isoD(x)===ui.date?'on':''}" data-act="date" data-d="${isoD(x)}">${x.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})}</button>`).join('')}</div>
-  <h3 class="fd font-semibold mt-6">3. Hora</h3><div class="grid grid-cols-4 gap-2 mt-3">${SLOTS.map(s=>{const off=taken.includes(s)||(ui.date===isoD(now)&&s<=hm);return`<button class="chip text-center ${s===ui.slot?'on':''}" ${off?'disabled style="opacity:.3;cursor:not-allowed"':''} data-act="slot" data-s="${s}">${s}</button>`}).join('')}</div>
-  <h3 class="fd font-semibold mt-6">4. Tus datos</h3><div class="grid sm:grid-cols-2 gap-3 mt-1"><div><label class="lb" for="bn">Nombre</label><input id="bn" class="inp" maxlength="60" autocomplete="name"></div><div><label class="lb" for="bp">Teléfono</label><input id="bp" class="inp" inputmode="tel" maxlength="20" autocomplete="tel"></div></div>
-  <button class="btn btn-p w-full mt-6" data-act="book">Confirmar reserva</button>`;
-}
-const QT={t:[['Remodelación de espacios',4500000],['Diseño y desarrollo web',2800000],['Mantenimiento y reparaciones',900000],['Producción de eventos',3200000]],s:[['Pequeño',1],['Mediano',1.8],['Grande',3]],e:[['Asesoría de diseño',450000],['Materiales premium',900000],['Garantía extendida 12 meses',350000]]};
-const qEst=()=>{const b=(QT.t[qs.t][1]*QT.s[qs.s][1]+qs.e.reduce((a,i)=>a+QT.e[i][1],0))*(qs.u?1.25:1)*FX();return[b*.9,b*1.15]};
-function rQuote(){
-  const st=qs.step,opt=(f,i,l,sub)=>`<button class="chip !rounded-xl !text-left !p-3 ${qs[f]===i?'on':''}" data-act="qset" data-f="${f}" data-v="${i}"><b class="block text-white">${l}</b>${sub||''}</button>`;let h='';
-  if(st===0)h=`<h3 class="fd font-semibold">¿Qué necesitas?</h3><div class="grid sm:grid-cols-2 gap-2 mt-3">${QT.t.map((x,i)=>opt('t',i,x[0])).join('')}</div>`;
-  if(st===1)h=`<h3 class="fd font-semibold">Tamaño del proyecto</h3><div class="grid sm:grid-cols-3 gap-2 mt-3">${QT.s.map((x,i)=>opt('s',i,x[0])).join('')}</div><label class="flex items-center gap-3 mt-5"><span class="tg"><input type="checkbox" data-act="urg" ${qs.u?'checked':''} aria-label="Urgente"><span></span></span><span class="text-sm">Lo necesito con urgencia (+25%)</span></label>`;
-  if(st===2)h=`<h3 class="fd font-semibold">Extras opcionales</h3><div class="grid gap-2 mt-3">${QT.e.map((x,i)=>`<label class="flex items-center gap-3 p-3 rounded-xl border border-white/10 cursor-pointer"><input type="checkbox" data-act="ext" data-i="${i}" ${qs.e.includes(i)?'checked':''}><span class="text-sm flex-1">${x[0]}</span><span class="text-xs text-slate-500">+${money(x[1]*FX())}</span></label>`).join('')}</div>`;
-  if(st===3){const[a,b]=qEst();h=`<h3 class="fd font-semibold">Tu estimado preliminar</h3><p class="fd text-3xl font-bold grad mt-2">${money(a)} – ${money(b)}</p><p class="text-xs text-slate-500">${esc(QT.t[qs.t][0])} · ${QT.s[qs.s][0]}${qs.u?' · Urgente':''}. Valor referencial; el presupuesto final se confirma tras revisar tu caso.</p>
-   <div class="grid sm:grid-cols-2 gap-3 mt-3"><div><label class="lb" for="qn">Nombre</label><input id="qn" class="inp" maxlength="60"></div><div><label class="lb" for="qp">Teléfono</label><input id="qp" class="inp" inputmode="tel" maxlength="20"></div></div>`}
-  if(st===4)h=`<div class="text-center py-6"><div class="text-5xl">🧮</div><h3 class="fd text-xl font-semibold mt-2">¡Solicitud enviada!</h3><p class="text-slate-400 mt-2">Te responderemos con el presupuesto detallado.</p><a class="btn btn-p mt-5" target="_blank" rel="noopener" href="${esc(ui.qlink||'#')}">Enviar resumen por WhatsApp</a> <button class="btn btn-g mt-5" data-act="qreset">Nueva cotización</button></div>`;
-  $('#svb').innerHTML=(st<4?`<div class="h-1.5 rounded bg-white/10 mb-5" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${st}"><div class="h-full rounded" style="width:${(st+1)*25}%;background:var(--ac);transition:width .3s"></div></div><p class="text-xs text-slate-500 mb-3">Paso ${st+1} de 4</p>`:'')+h+(st<4?`<div class="flex gap-2 mt-6">${st?'<button class="btn btn-g" data-act="qback">Atrás</button>':''}<button class="btn btn-p flex-1" data-act="qnext">${st===3?'Enviar solicitud':'Siguiente'}</button></div>`:'');
-}
-
-/* ================= ACCIONES (delegación de eventos) ================= */
-const A={
-  close:closeAll,cart:openCart,checkout,pay,
-  menu:()=>{const n=$('#navm'),o=n.classList.toggle('hidden');n.classList.toggle('flex',!o);$('#menuBtn').setAttribute('aria-expanded',String(!o))},
-  faq:t=>{const b=t.nextElementSibling,o=b.classList.toggle('open');t.setAttribute('aria-expanded',String(o));t.lastChild.textContent=o?'−':'+'},
-  cat:t=>{ui.cat=t.dataset.c;R.store()},
-  prod:t=>openProd(t.dataset.id),
-  add:t=>{const p=S.products.find(x=>x.id===t.dataset.id);if(!p)return;const q=Math.max(1,parseInt($('#mq').value,10)||1),v=$('#mv')?.value||'';
-    const l=S.cart.find(i=>i.pid===p.id&&i.v===v);const tot=(l?l.q:0)+q;if(tot>p.stock)return toast(`Solo hay ${p.stock} unidades disponibles`);
-    l?l.q=tot:S.cart.push({pid:p.id,v,q});save();paintNav();toast('Agregado al carrito');openCart()},
-  qty:t=>{const i=S.cart[+t.dataset.n];if(!i)return;const p=S.products.find(x=>x.id===i.pid),q=i.q+ +t.dataset.d;
-    if(q>p.stock)return toast(`Solo hay ${p.stock} unidades disponibles`);if(q<1)S.cart.splice(+t.dataset.n,1);else i.q=q;save();drawCart()},
-  psave:()=>{const g=i=>$('#'+i).value.trim(),n=g('pn'),pr=+g('pp'),st=parseInt(g('ps'),10);
-    if(!n||g('pp')===''||!(pr>=0)||!(st>=0))return toast('Completa nombre, precio y stock con valores válidos');
-    const p={id:ui.edit||uid(),name:n,cat:g('pc')||'General',price:pr,stock:st,img:safeUrl(g('pi')),vars:g('pv'),icon:g('pe')||'🛍️',color:$('#pcol').value};
-    ui.edit?S.products=S.products.map(x=>x.id===ui.edit?p:x):S.products.push(p);ui.edit=null;save();R.admin();toast('Producto guardado')},
-  pedit:t=>{ui.edit=t.dataset.id;R.admin();$('#pn').focus();$('#pn').scrollIntoView({block:'center'})},
-  pcancel:()=>{ui.edit=null;R.admin()},
-  pdel:t=>{const p=S.products.find(x=>x.id===t.dataset.id);if(!p||!confirm(`¿Eliminar "${p.name}"?`))return;S.products=S.products.filter(x=>x.id!==p.id);S.cart=S.cart.filter(i=>i.pid!==p.id);ui.edit=null;save();R.admin();paintNav();toast('Producto eliminado')},
-  sv:t=>{ui.sv=t.dataset.v;R.services()},
-  svc:t=>{ui.svc=+t.dataset.i;rAgenda()},date:t=>{ui.date=t.dataset.d;ui.slot=null;rAgenda()},slot:t=>{ui.slot=t.dataset.s;rAgenda()},
-  book:()=>{const n=$('#bn').value.trim(),ph=$('#bp').value.trim();
-    if(!ui.slot)return toast('Elige una hora disponible');if(n.length<3||digits(ph).length<7)return toast('Escribe tu nombre y un teléfono válido');
-    if(S.bookings.some(b=>b.date===ui.date&&b.slot===ui.slot))return toast('Esa hora acaba de ocuparse, elige otra');
-    const b={id:'CT-'+Date.now().toString(36).toUpperCase(),svc:ui.svc,date:ui.date,slot:ui.slot,name:n,ph};S.bookings.push(b);save();ui.done=b;ui.slot=null;rAgenda()},
-  newb:()=>{ui.done=null;rAgenda()},
-  qset:t=>{qs[t.dataset.f]=+t.dataset.v;rQuote()},qback:()=>{qs.step--;rQuote()},
-  qnext:()=>{
-    if(qs.step<3){qs.step++;return rQuote()}
-    const n=$('#qn').value.trim(),ph=$('#qp').value.trim();if(n.length<3||digits(ph).length<7)return toast('Escribe tu nombre y un teléfono válido');
-    const[a,b]=qEst(),r={id:'QT-'+Date.now().toString(36).toUpperCase(),tipo:QT.t[qs.t][0],tam:QT.s[qs.s][0],urg:qs.u,extras:qs.e.map(i=>QT.e[i][0]),min:a,max:b,n,ph};S.quotes.push(r);save();
-    ui.qlink=waLink(`Hola, solicité la cotización ${r.id}: ${r.tipo} (${r.tam})${r.urg?' urgente':''}. Extras: ${r.extras.join(', ')||'ninguno'}. Estimado ${money(a)} – ${money(b)}. Soy ${n}, tel ${ph}.`);qs.step=4;rQuote()},
-  qreset:()=>{qs={step:0,t:0,s:0,e:[],u:false};rQuote()}
-};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.tagName==='INPUT')return;A[t.dataset.act]?.(t)});
-document.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.act==='urg'){qs.u=t.checked}else if(t.dataset.act==='ext'){const i=+t.dataset.i;qs.e=t.checked?[...qs.e,i]:qs.e.filter(x=>x!==i)}});
-/* Enlace de datos: cualquier campo con data-k="ruta.del.estado" se guarda en vivo */
-document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='q'){ui.q=t.value;return drawGrid()}
-  const k=t.dataset?.k;if(!k)return;
-  setPath(k,t.type==='checkbox'?t.checked:t.type==='number'?Math.max(0,+t.value||0):t.value);save();applyTheme();paintNav();
-  if(k.startsWith('mods.')&&t.type==='checkbox')toast(t.checked?'Módulo activado':'Módulo desactivado')});
-
-/* ================= ARRANQUE ================= */
-applyTheme();paintNav();show(location.hash.slice(1)||'home');
-</script>
-</body>
+    </header>
+    <main class="wrap">
+      <section id="home" hidden></section>
+      <section id="admin" hidden></section>
+      <section id="store" hidden></section>
+      <section id="services" hidden></section>
+      <section id="creador" hidden></section>
+    </main>
+    <footer class="wrap"></footer>
+    <dialog id="modal"></dialog>
+    <dialog id="drawer"></dialog>
+    <div id="toast" role="status"></div>
+    <div id="print" hidden></div>
+    <noscript>Shop-D requiere JavaScript.</noscript>
+  </body>
 </html>
