@@ -1,0 +1,14 @@
+{
+  "name": "shop-d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tailwindcss -c tailwind.config.js -i css/base.css -o css/build.css --minify",
+    "dev": "npm run build && http-server . -c-1",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "http-server": "14.1.1",
+    "tailwindcss": "3.4.17"
+  }
+}
