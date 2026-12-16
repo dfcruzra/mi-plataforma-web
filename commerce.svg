@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 540" fill="none">
+ <defs>
+  <linearGradient id="edge"><stop stop-color="#1b7259"/><stop offset=".23" stop-color="#89ffdb"/><stop offset=".55" stop-color="#43dbea"/><stop offset="1" stop-color="#9777ff"/></linearGradient>
+  <linearGradient id="face" x2="1" y2="1">
+   <stop stop-color="#c9fff3"/><stop offset=".09" stop-color="#56deb2"/><stop offset=".34" stop-color="#148779"/><stop offset=".7" stop-color="#105368"/><stop offset="1" stop-color="#7065d5"/>
+  </linearGradient>
+  <linearGradient id="side" x2=".7" y2=".9"><stop stop-color="#78ffee"/><stop offset=".36" stop-color="#0d394b"/><stop offset="1" stop-color="#443478"/></linearGradient>
+  <linearGradient id="dark" x2=".9" y2=".4"><stop stop-color="#11443d"/><stop offset=".6" stop-color="#0e1820"/><stop offset="1" stop-color="#211941"/></linearGradient>
+  <linearGradient id="shine" x2=".76" y2="1"><stop stop-color="white" stop-opacity=".46"/><stop offset=".47" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#34feff" stop-opacity=".23"/></linearGradient>
+  <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter>
+  <path id="deck" d="M94 358Q70 346 94 334L273 252Q300 240 327 252L506 334Q530 346 506 358L327 441Q300 453 273 441Z"/>
+  <g id="layer"><path d="M82 346v17q0 7 12 12l179 83q27 12 54 0l179-83q12-5 12-12v-17Z" fill="url(#dark)" stroke="url(#edge)"/><use href="#deck" fill="url(#dark)" stroke="url(#edge)" stroke-width="1.6"/></g>
+  <path id="strap" d="M242 188v-51c0-89 98-102 98-16v49"/>
+  <path id="star" d="M0-18Q1-1 16 0Q1 1 0 18Q-1 1-16 0Q-1-1 0-18" fill="#d8fff6"/>
+ </defs>
+ <g opacity=".45" stroke="url(#edge)" stroke-dasharray="3 7">
+ <ellipse cx="300" cy="275" rx="294" ry="108" transform="rotate(-23 300 275)"/>
+ <ellipse cx="300" cy="275" rx="295" ry="109" transform="rotate(24 300 275)"/>
+ </g>
+ <use href="#layer" y="46" opacity=".43"/>
+ <use href="#layer" y="24" opacity=".86"/>
+ <use href="#deck" stroke="url(#edge)" stroke-width="11" filter="url(#blur)" opacity=".55" y="16"/>
+ <use href="#layer"/>
+ <use href="#deck" transform="translate(36 41) scale(.88)" stroke="url(#edge)" opacity=".4"/>
+ <ellipse cx="299" cy="343" rx="130" ry="35" fill="#42ffda" opacity=".39" filter="url(#blur)"/>
+ <g transform="rotate(-7 300 220)">
+ <use href="#strap" x="39" y="8" stroke="url(#side)" stroke-width="17"/>
+ <path d="M359 154l49 20 13 167-51 17Z" fill="url(#side)" stroke="url(#edge)" stroke-width="2"/>
+ <path d="M405 174l-16 142 31 25-49 15" stroke="#aaaaff" opacity=".6"/>
+ <rect x="189" y="148" width="190" height="208" rx="16" fill="url(#face)" stroke="url(#edge)" stroke-width="3"/>
+ <rect x="194" y="153" width="180" height="198" rx="13" stroke="#cfffee" opacity=".45"/>
+ <path d="M190 166q0-17 17-17h157q14 0 14 16v46l-188 78Z" fill="url(#shine)"/>
+ <g fill="#093a42" stroke="#74e5d7" stroke-width="3"><circle cx="242" cy="184" r="11"/><circle cx="340" cy="184" r="11"/></g>
+ <use href="#strap" stroke="#064742" stroke-width="19" stroke-linecap="round"/>
+ <use href="#strap" stroke="url(#face)" stroke-width="15" stroke-linecap="round"/>
+ <use href="#strap" x="-4" stroke="#b4ffea" stroke-width="2"/>
+ <path d="M252 222h30a43 43 0 0 1 0 86h-30Z" stroke="#072f40" stroke-width="20" transform="translate(3 5)"/>
+ <path d="M252 222h30a43 43 0 0 1 0 86h-30Z" stroke="#d6fff4" stroke-width="19"/>
+ <use href="#star" x="339" y="220"/>
+ </g>
+ <use href="#star" x="429" y="99"/><use href="#star" x="113" y="286"/>
+ <g fill="#8bffdf"><circle cx="61" cy="176" r="4"/><circle cx="546" cy="155" r="3"/><circle cx="140" cy="400" r="3"/></g>
+</svg>
