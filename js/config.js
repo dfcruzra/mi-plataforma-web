@@ -1,12 +1,12 @@
 export const CREATOR_INFO = {
-  nombre: "",
-  email: "",
-  whatsapp: "",
+  nombre: "Daniel Cruz",
+  email: "cruzrangeldanielfernando3@gmail.com",
+  whatsapp: "+57 3142485540",
   github: "https://github.com/dfcruzra/mi-plataforma-web",
   origen: "Florencia, Caquetá, Colombia",
 };
-export const SUPABASE_URL = "";
-export const SUPABASE_KEY = "";
+export const SUPABASE_URL = "https://ugrdckuymfelhcjbdtjd.supabase.co/rest/v1/";
+export const SUPABASE_KEY = "sb_publishable_n7x3xJwow4rnO3dGeWWFzw_9wekl65O";
 // COP por unidad. Tarifas comerciales fijas independientes del cambio.
 export const rates = { COP: 1, USD: 4000, EUR: 4400 };
 export const plans = {
