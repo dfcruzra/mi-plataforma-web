@@ -101,7 +101,7 @@ export function superadmin(el) {
    )
    .join("")}</article>
  <article><h3>${t("Soporte y tasas", "Support and rates")}</h3>
- ${["nombre", "email", "whatsapp", "origen"].map((k) => f(k, k, k === "email" ? "email" : "text", CREATOR_INFO[k], k === "whatsapp" ? 'optional pattern="[1-9][0-9]{7,14}"' : "")).join("")}
+ ${["nombre", "email", "whatsapp", "origen"].map((k) => f(k, k, k === "email" ? "email" : "text", k==="whatsapp"?CREATOR_INFO[k].replace(/[^0-9]/g,""):CREATOR_INFO[k], k === "whatsapp" ? 'optional pattern="[1-9][0-9]{7,14}"' : "")).join("")}
  ${Object.keys(rates)
    .map((k) => number(k, "COP / " + k, rates[k], 1000000, 0.01))
    .join("")}</article>
