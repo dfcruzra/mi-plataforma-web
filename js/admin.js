@@ -9,7 +9,9 @@ import {
   unwrap,
 } from "./supabase-client.js";
 import { money, t, tr, convert } from "./i18n.js";
-import { account } from "./auth.js";
+import { publicLink } from "./supabase-client.js";
+import { safeUUID, fonts } from "./config.js";
+import { account, selectSite } from "./auth.js";
 import {
   $,
   modal,
@@ -23,7 +25,7 @@ import {
   action,
 } from "./app.js";
 const toggle = (key, title, data) =>
-  `<label class="row toggle">${title}<input type="checkbox" name="${key}" ${data[key] ? "checked" : ""}></label>`;
+  `<label class="row toggle">${title}<input type="checkbox" name="${key}" ${(key === "inventory" ? data[key] !== false : data[key]) ? "checked" : ""}></label>`;
 const numeric = (key, title, n, step = ".01") =>
   f(key, title, "number", n, `min="0" max="1000000000" step="${step}"`);
 export function admin(el) {
@@ -34,15 +36,23 @@ export function admin(el) {
     return;
   }
   const d = state.data;
+  if (state.status === "suspended") {
+    el.textContent = t(
+      "Tienda suspendida. Contacta a soporte.",
+      "Store suspended. Contact support.",
+    );
+    return;
+  }
   const names = {
     products: t("Productos", "Products"),
     concepts: t("Conceptos cotizables", "Quote items"),
   };
   const switches = {
-    shop: "E-Commerce",
+    inventory: t("Controlar stock", "Track stock"),
+    cod: t("Pago contraentrega", "Cash on delivery"),
     agenda: t("Agenda de citas", "Appointments"),
     quote: t("Cotizador Pro", "Pro quotes"),
-    white: t("Marca blanca", "White label"),
+
     Stripe: "Stripe",
     Wompi: "Wompi",
     MercadoPago: "MercadoPago",
@@ -58,18 +68,53 @@ export function admin(el) {
  <div class="grid2">${select("base", t("Moneda base", "Base currency"), ["COP", "USD", "EUR"], d.base)}${f("accent", t("Acento", "Accent"), "color", d.accent)}</div>
  <p>${t("Envío en", "Shipping in")} ${d.base}</p><div class="grid2">${numeric("shipping", t("Costo", "Cost"), d.shipping)}${numeric("free", t("Gratis desde", "Free above"), d.free)}</div>
  </article>
- <article><h3>${t("Módulos", "Modules")}</h3>${select("plan", "Plan", { starter: t("Emprendedor", "Starter"), pro: "Pro" }, d.plan)}
- ${group(["white", "shop", "agenda", "quote"])}<small>${t("Agenda y cotizador requieren Pro. Plan de prueba sin cobro.", "Appointments and quotes require Pro. Test plan without billing.")}</small>
- <h3>${t("Pagos", "Payments")}</h3>${group(["WhatsApp", "Wompi", "MercadoPago", "Stripe"])}
+ <article><h3>${t("Módulos", "Modules")}</h3><small>Plan · ${e(d.plan)} · ${e(d.period)} ${d.requestedPlan === "pro" && d.plan !== "pro" ? t("· Pro solicitado", "· Pro requested") : ""}</small>
+ ${group(["agenda", "quote"])}<small>${t("Agenda y cotizador requieren Pro.", "Appointments and quotes require Pro.")}</small>
+  <h3>${t("Pagos", "Payments")}</h3>${group(["WhatsApp", "Wompi", "MercadoPago", "Stripe"])}
  <small>${t("Pasarelas en modo de prueba.", "Gateways in test mode.")}</small></article>
- <article class="wide row"><div><h3 id="preview"></h3><span id="tag"></span></div><button class="primary">${tr("save")}</button></article></form>
- <p>${db ? t("Enlace público", "Public link") : t("Vista local", "Local preview")} · <a href="?shop=${state.id}#store">${location.origin + location.pathname}?shop=${state.id}#store</a></p>
+ <article><h3>${t("Sitio y contenido", "Site and content")}</h3>
+ ${selectSite(d.site_type || (d.shop ? "catalog" : "basic"))}
+ ${group(["inventory"])}
+ ${[
+   ["about", t("Quiénes somos", "About")],
+   ["story", t("Historia", "History")],
+   ["offer", t("Servicios", "Services")],
+   ["contactInfo", t("Contacto", "Contact")],
+ ]
+   .map(
+     ([k, l]) =>
+       `<label>${l}<textarea name="${k}" maxlength="1600">${e(d[k])}</textarea></label>`,
+   )
+   .join("")}
+ </article>
+ <article><h3>${t("Diseño", "Design")}</h3>
+ <div class="grid2">${f("bg", t("Fondo", "Background"), "color", d.bg || "#09090b")}${f("card", t("Tarjetas", "Cards"), "color", d.card || "#111114")}</div>
+ ${select("font", t("Tipografía", "Typeface"), fonts, d.font)}
+ ${select("design", t("Estilo", "Style"), { minimal: t("Minimalista", "Minimalist"), editorial: "Editorial", compact: t("Cuadrícula compacta", "Compact grid") }, d.design)}
+ <h3>${t("Envíos", "Delivery")}</h3>
+ <label>${t("Zonas adicionales · una zona y tarifa por línea", "Extra zones · one zone and rate per line")}<textarea name="areas" placeholder="Centro | 5000" maxlength="1800">${e((d.zones || []).map((z) => z.name + " | " + z.fee).join("\n"))}</textarea></label>
+ ${group(["cod"])}${numeric("codFee", t("Recargo contraentrega", "Cash on delivery fee"), d.codFee || 0)}
+ </article>
+ <article class="wide"><h3>${t("Enlace público", "Public link")}</h3><a href="${e(publicLink())}" target="_blank" rel="noopener">${e(publicLink())}</a> <button id="copy" type="button">${icon("copy")} ${t("Copiar", "Copy")}</button>
+ <details><summary>${t("Conectar dominio propio", "Connect custom domain")}</summary>
+ ${d.plan === "pro" ? f("domainRequest", "www.example.com", "text", d.domainRequest, 'optional pattern="[A-Za-z0-9.\\-]+[.][A-Za-z]{2,}"') : t("Requiere Pro", "Pro required")}
+ <p>${e(state.custom_domain || t("Guarda tu solicitud y coordina la verificación DNS y HTTPS con soporte.", "Save your request and contact support for DNS and HTTPS verification."))}</p></details></article>
+ <article class="wide row"><div class="shop-preview"><div><h3 id="preview"></h3><span id="tag"></span></div></div><button class="primary">${tr("save")}</button></article></form>
  <div class="grid2">${list("products")}${list("concepts")}</div>
  <article><div class="row"><h3>${t("Solicitudes recientes", "Recent requests")} (${state.events.length})</h3><button id="refresh">${icon("refresh-cw")} ${t("Actualizar", "Refresh")}</button></div>
  ${state.events.map((r, i) => `<details><summary>${e(tr(r.kind))} · ${e(r.payload.name)} · ${e(r.created_at.slice(0, 10))}</summary><pre>${e(JSON.stringify(r.payload, null, 2))}</pre><button data-remove="${i}">${t("Eliminar solicitud", "Delete request")}</button></details>`).join("")}</article>`;
   const form = $("#settings");
+  $("#copy").onclick = () =>
+    action(async () => {
+      await navigator.clipboard.writeText(publicLink());
+      toast(t("Enlace copiado", "Link copied"));
+    });
   form.oninput = () => {
     const p = form.elements;
+    const preview = $(".shop-preview");
+    preview.parentElement.style.background = p.bg.value;
+    preview.style.background = p.card.value;
+    $("#preview").style.fontFamily = p.font.value;
     $("#preview").textContent = p.name.value;
     $("#preview").style.color = p.accent.value;
     $("#tag").textContent = p.slogan.value;
@@ -78,7 +123,25 @@ export function admin(el) {
   submit(form, async (v) => {
     const next = { ...d, ...v };
     for (const k in switches) next[k] = !!v[k];
-    for (const k of ["free", "shipping"])
+    next.shop = v.site_type === "catalog";
+    next.zones = v.areas
+      .split("\n")
+      .filter((x) => x.trim())
+      .map((line) => {
+        const [name, fee, ...extra] = line.split("|").map((s) => s.trim());
+        if (
+          !name ||
+          !fee ||
+          extra.length ||
+          !Number.isFinite(+fee) ||
+          +fee < 0 ||
+          +fee > 1e9
+        )
+          throw Error(t("Usa Zona | 5000", "Use Area | 5000"));
+        return { name, fee: convert(fee, d.base, v.base) };
+      });
+    delete next.areas;
+    for (const k of ["free", "shipping", "codFee"])
       next[k] = convert(v[k], d.base, v.base);
     for (const k in names)
       next[k] = d[k].map((p) => ({
@@ -142,7 +205,7 @@ function edit(k, i) {
     rows[p.id ? i : rows.length] = {
       ...p,
       ...v,
-      id: p.id || crypto.randomUUID(),
+      id: p.id || safeUUID(),
       price: +v.price,
       ...(product ? { stock: +v.stock } : {}),
     };
