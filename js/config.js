@@ -1,5 +1,5 @@
 export const CREATOR_INFO = {
-  nombre: "Daniel Cruz",
+  nombre: "Daniel Fernando Cruz Rangel",
   email: "cruzrangeldanielfernando3@gmail.com",
   whatsapp: "+57 3142485540",
   github: "https://github.com/dfcruzra/mi-plataforma-web",
@@ -7,6 +7,7 @@ export const CREATOR_INFO = {
 };
 export const SUPABASE_URL = "https://ugrdckuymfelhcjbdtjd.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_n7x3xJwow4rnO3dGeWWFzw_9wekl65O";
+export const SUPERADMIN_EMAIL = CREATOR_INFO.email;
 // COP por unidad. Tarifas comerciales fijas independientes del cambio.
 export const rates = { COP: 1, USD: 4000, EUR: 4400 };
 export const plans = {
@@ -37,3 +38,19 @@ export const demo = {
     {id:"s3", name:"Interiorismo", price:150000, unit:"m²"},
   ],
 };
+export const platform={trial:0,promo:"",headline:"",intro:"",promoEN:"",headlineEN:"",introEN:""};
+export const fonts=["Inter","Sora","Lora","Montserrat","Poppins"];
+// Non-secret identifiers only. Supabase Auth supplies the actual account UUID.
+export function safeUUID(){
+ const c=globalThis.crypto
+ if(typeof c?.randomUUID==="function")return c.randomUUID.call(c)
+ const bytes=new Uint8Array(16)
+ if(c?.getRandomValues)c.getRandomValues(bytes)
+ else{
+ let time=Date.now()
+ for(let i=0;i<16;i++){bytes[i]=(time+Math.floor(Math.random()*256))%256;time=Math.floor(time/256)}
+ }
+ bytes[6]=bytes[6]&15|64;bytes[8]=bytes[8]&63|128
+ return Array.from(bytes,(b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('')
+}
+export const slugify=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48).replace(/^-|-$/g,'')||'tienda'

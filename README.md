@@ -1,4 +1,4 @@
-# Shop-D
+# ShopiDa
 
 Tienda, citas y cotizaciones en español e inglés. Aplicación estática modular. Permite pruebas locales sin cuentas externas. La conexión a Supabase habilita catálogo compartido y solicitudes privadas. Las pasarelas calculan órdenes pendientes sin mover dinero.
 
@@ -26,72 +26,46 @@ cd mi-plataforma-web
 
 Abre http://localhost:8080 en Chrome o usa el puerto que indique la terminal. Ctrl+C detiene el servidor. Si PowerShell bloquea npm.ps1, ejecuta npm.cmd en lugar de npm. No abras index.html con doble clic. Tailwind se compila localmente, sin el CDN de desarrollo. Los iconos, fuentes y GSAP usan internet.
 
-## 2. Datos públicos
+## 2. Actualizar la instalación existente
 
-En [js/config.js](js/config.js), usa Ctrl+G para ir al número de línea de la versión entregada.
+La URL de Supabase y la clave publicable del proyecto se conservan en js/config.js, líneas 8 y 9. Nunca publiques la clave secreta. Los cambios locales apuntan a la misma base si usas esa configuración.
 
-| Líneas | Qué debes cambiar |
-|---|---|
-| 2–4 | nombre, email y whatsapp del creador. Usa indicativo de país y solo dígitos. Vacíos dejan visible el usuario de GitHub sin inventar contactos. |
-| 8 | SUPABASE_URL, URL HTTPS del proyecto. |
-| 9 | SUPABASE_KEY, clave publicable sb_publishable_… |
-| 11 | rates, pesos por dólar y por euro. 4000 y 4400 son ejemplos manuales. |
-| 12–17 | Planes fijos por moneda. 150 y 80 puntos básicos equivalen al 1,5 % y al 0,8 %. |
+1. Comprueba que tu cuenta de ShopiDa figure como confirmada en Supabase → Authentication → Users. Usa el correo de tu cuenta de la aplicación, que puede ser diferente al correo de acceso al panel de Supabase.
+2. En js/config.js la línea 10 toma el correo de la línea 3. Para separar soporte y administración asigna a SUPERADMIN_EMAIL un correo literal entre comillas. En [supabase-update.sql](supabase-update.sql), línea 12, debe constar el mismo correo. La configuración del navegador únicamente controla la visibilidad del panel.
+3. Haz una copia de seguridad. En SQL Editor → New query pega únicamente supabase-update.sql y pulsa Run. En un proyecto nuevo vacío se ejecuta primero supabase.sql. No repitas supabase.sql sobre una instalación existente.
+4. El script asocia el UUID de la cuenta confirmada con el correo, protege plan, dominio, estado y marca blanca, y conserva los registros y enlaces anteriores. Si aún no existe la cuenta confirmada, el panel queda cerrado. Confirma el correo y vuelve a ejecutar la actualización. Cambiar el operador reemplaza al anterior.
+5. Cierra sesión, vuelve a entrar y visita [Super Admin](https://shopida.netlify.app/#superadmin). Usa otra cuenta para verificar que carece de acceso. El editor guarda los cambios en platform_settings. Son datos públicos de configuración. Mantén allí solo información apta para publicar. Al recargar se aplican en las otras sesiones.
+6. Comprueba que cada plan previo corresponde a lo contratado. El sistema anterior permitía al dueño seleccionarlo. Los planes de registros nuevos empiezan como Emprendedor hasta que el operador valide la solicitud Pro. Los importes anuales equivalen a doce mensualidades. Las promociones y los días de prueba son condiciones comerciales configurables, sin facturación automática ni vencimientos programados.
 
-Antes de operar agrega al final de CREATOR_INFO, después de origen y antes del cierre, los campos identificacion y direccion, ambos entre comillas como los demás. Usa únicamente la identificación comercial pública aplicable y dirección de notificaciones del operador. Si el operador es otra persona o empresa, modifica también el bloque operator de las dos páginas legales para distinguirlo del creador. Revisa los textos con asesoría local. Cada vendedor debe informar su razón social, identificación, contacto, condiciones, garantías y política propia, y contar con un canal de reclamaciones trazable. Completa esta información en la tienda antes de admitir operaciones vinculantes.
+## 3. Configurar una tienda
 
-## 3. Ensayar sin nube
+- En Crear mi tienda selecciona el tipo, inventario, plan, periodo y nombre. El enlace puede recibir un sufijo si ya existe. Una cuenta conserva su tienda al volver a iniciar sesión. Las tiendas migradas tienen un sufijo derivado del identificador para evitar duplicados.
+- Usa Panel para editar los textos, diseño y tarifas. Guarda antes de entrar a editar productos. Las imágenes deben usar HTTPS. Con inventario desactivado se admiten pedidos sin controlar el stock. La reserva y el descuento transaccional de existencias necesitan un backend de pagos.
+- En zonas escribe una por línea, por ejemplo `Centro | 5000`. La zona Local usa la tarifa predeterminada. El umbral gratis exime el envío, no el recargo contraentrega. Las ventas contraentrega no generan comisión en línea.
+- En Pro el cotizador utiliza productos de la tienda. Puedes pasar del carrito al cotizador o ingresar las cantidades directamente. Guardar como PDF abre el diálogo de impresión. Desactiva encabezados y pies de página del navegador. Los conceptos del panel son servicios para las citas. El horario de inicio es de 08:00 a 17:00 en Colombia.
+- Los pedidos y cotizaciones son solicitudes pendientes. WhatsApp abre el mensaje y el visitante lo envía. El enlace con `?tienda=` abre la tienda. También se conserva `?shop=`. Con configuración local vacía se simula el flujo dentro de un navegador, sin permisos de superadministrador.
 
-1. Deja vacías ambas constantes de Supabase. En Crear mi tienda registra un correo ficticio y una contraseña exclusiva de prueba. El modo local es una simulación, cualquiera con acceso al navegador puede modificarla.
-2. En Panel configura WhatsApp comercial, envío y módulos. Guarda los cambios antes de abrir editores de productos. El cambio de moneda base convierte los importes del catálogo y del envío. El globo solo cambia la presentación y la moneda del pedido.
-3. Crea un producto y un concepto. El precio se introduce en la moneda base. Usa una URL de imagen HTTPS pública. Las variantes comparten inventario. El plan Pro habilita citas y cotizaciones.
-4. En Servicios selecciona un concepto, fecha y hora. Las citas duran una hora, de 08:00 a 17:00 como última hora inicial en Colombia. Ajusta js/services.js línea 50 y la política intake de supabase.sql juntos si cambias la franja.
-5. Las líneas 98 y 99 de js/services.js fijan revisión al 10 % y urgencia al 20 % sobre la base. Ajusta también las etiquetas de las líneas 60 y 61. Para PDF acepta las condiciones, pulsa Descargar y elige Guardar como PDF sin encabezados del navegador. Cada envío o impresión crea una solicitud pendiente. WhatsApp prepara el mensaje y el usuario confirma el envío.
-6. Los datos locales pertenecen a ese navegador y origen. La demostración sin cuenta no registra solicitudes reales. Los datos antiguos de shopd:v1 permanecen separados. No se importan automáticamente ni se sincronizan al activar Supabase. Conserva una copia antes de borrar datos locales.
+## 4. Dominios y publicación
 
-## 4. Conectar Supabase
+1. En el panel Pro solicita el dominio. La solicitud es informativa. Para cada dominio, comprueba la titularidad con el comercio y valida los registros DNS con el proveedor. En Netlify → Domain management añade el dominio, completa la verificación y espera el certificado HTTPS.
+2. Solo después de validarlo, guarda el dominio sin protocolo ni ruta en Super Admin. Una solicitud del cliente no activa el enrutamiento por sí misma.
+3. Para subdominios, el código reconoce el slug en *.shopida.com. Hace falta tener el dominio y configurar DNS, certificados y alojamiento compatibles con comodines. _redirects gestiona rutas de la aplicación, no configura DNS.
+4. Netlify utiliza main y las instrucciones de netlify.toml. Para generar el sitio en dist ejecuta npm test, npm run build y node build.js en ese orden.
+5. Completa la identificación legal pública del operador y los canales de atención de cada vendedor antes de admitir operaciones vinculantes. Los textos deben revisarse con asesoría local.
 
-1. Abre [Supabase](https://supabase.com/dashboard), crea una cuenta y una organización Free si está disponible. Crea un proyecto nuevo, elige región y guarda la contraseña de la base en tu gestor de contraseñas.
-2. Abre SQL Editor → New query. Copia íntegro [supabase.sql](supabase.sql), pulsa Run una sola vez y verifica en Table Editor las tablas shops y requests. El script está pensado para un proyecto vacío.
-3. En Authentication → Providers habilita Email y confirmación por correo. En URL Configuration introduce la dirección publicada como Site URL y agrega http://localhost:8080/ y la URL publicada con barra final a Redirect URLs. Para desarrollar primero puedes usar localhost como Site URL.
-4. En Connect o Settings → API Keys copia la Project URL y la clave **Publishable**. Pégalas en las líneas 8 y 9. Nunca incluyas contraseñas, service_role, sb_secret, secretos de pago ni tokens privados en GitHub o en el navegador.
-5. Recarga, crea la cuenta en nube, confirma desde el correo e inicia sesión. La primera entrada crea una tienda por usuario. Recrea el catálogo de pruebas en la cuenta correcta. Copia el enlace público del panel con ?shop= y el identificador, y pruébalo en incógnito. Sin ese parámetro un visitante ve la demo.
-6. Solo guarda material público en shops.data. La tabla requests guarda los datos privados de solicitudes. RLS permite al visitante crear solicitudes pendientes y únicamente al titular leerlas o borrarlas. El panel muestra las últimas 100. Si dos dispositivos editan la misma revisión, recarga y reaplica los cambios pendientes. No hay fusión automática.
+## 5. Cobros y reparto de dinero
 
-## 5. Publicar una prueba
-
-Después de editar los archivos, revisa las diferencias y sube solo cambios públicos.
-
-```powershell
-npm test
-npm run build
-node build.js
-git diff
-git add js/config.js
-git commit -m "Configurar datos públicos de Shop-D"
-git push origin main
-```
-
-Si no modificaste nada, omite los últimos cuatro comandos. Para incluir otras modificaciones agrega sus rutas explícitamente. El paquete de producción queda en dist. El archivo index.html de desarrollo carga base.css y el de producción usa build.css.
-
-1. En [Netlify](https://app.netlify.com/) regístrate con GitHub. Revisa las cuotas del plan Free. Selecciona Add new project → Import an existing project → GitHub. Autoriza únicamente este repositorio y elige main.
-2. Usa como raíz el repositorio. netlify.toml define el comando npm test && npm run build && node build.js y el directorio de publicación dist. Pulsa Deploy y abre la URL HTTPS.
-3. Registra la URL definitiva en Supabase y prueba desde otro equipo. Para dominio propio configura Domain management y sigue las instrucciones DNS del alojamiento. El plan Pro de la demo no compra ni enruta dominios automáticamente.
-4. Alternativamente usa [Vercel](https://vercel.com/) → Add New → Project → Import → Other, con el mismo comando y directorio. Hobby es para uso personal no comercial. Verifica un plan adecuado si vas a vender.
-
-## 6. Cobros y reparto de dinero
-
-El selector de pasarelas habilita métodos de prueba. **Ninguna cuenta ni clave por sí sola activa cobros**. El punto de integración está en [js/store.js](js/store.js) desde la línea 158 y el cálculo en [js/payments.js](js/payments.js). El neto descuenta solo la comisión Shop-D. Las tarifas reales del procesador, retenciones e impuestos pueden cambiar la liquidación.
+El selector de pasarelas habilita métodos de prueba. **Ninguna cuenta ni clave por sí sola activa cobros**. El punto de integración está en [js/store.js](js/store.js) en el envío del formulario de compra y el cálculo en [js/payments.js](js/payments.js). El neto descuenta solo la comisión ShopiDa. Las tarifas reales del procesador, retenciones e impuestos pueden cambiar la liquidación.
 
 1. **Wompi Colombia**. En [Wompi](https://wompi.co/) inicia el registro del comercio, completa la validación solicitada y entra al entorno de pruebas. Obtén credenciales sandbox y el secreto de integridad. En el servidor crea la referencia única, firma el monto COP en centavos y valida los eventos. [Guía del checkout](https://docs.wompi.co/docs/colombia/widget-checkout-web/). Confirma comercialmente si tu contrato permite reparto. En su ausencia factura la comisión por separado.
 2. **Mercado Pago Colombia**. Registra el comercio en [Mercado Pago](https://www.mercadopago.com.co/), entra a Developers → Tus integraciones → Crear aplicación. Selecciona Checkout Pro, usa cuentas y credenciales de prueba distintas para comprador y vendedor. Solicita elegibilidad para [Split Payments](https://www.mercadopago.com.co/developers/es/docs/split-payments/integration-configuration/integrate-marketplace). Conecta al vendedor por OAuth en servidor y genera la preferencia con marketplace_fee en pesos, sin multiplicarla por cien.
 3. **Stripe Connect**. Primero revisa [países admitidos](https://stripe.com/global). Colombia no figura como país de alta estándar en la consulta realizada. Cobrar en dólares o euros no modifica el país de constitución. Solo si tienes una entidad elegible, crea la cuenta con información real, activa el entorno de prueba, configura Connect e incorpora cada comercio elegible. Crea [destination charges](https://docs.stripe.com/connect/destination-charges) con importe y application_fee_amount en unidades menores y destino verificado. Si no eres elegible, desactiva Stripe y usa WhatsApp o integra un proveedor habilitado para tu jurisdicción.
-4. Antes de cobrar, implementa una función de servidor que valide el comercio, el plan contratado, el catálogo, el inventario, la moneda, el cambio y el envío. Recalcula los importes sin confiar en el navegador. Protege altas y solicitudes contra abuso, limita frecuencia, usa idempotencia, verificación de firma de webhooks, conciliación y devoluciones. Guarda el estado de pago y el plan real fuera de las columnas editables por el vendedor. Reduce inventario transaccionalmente. El plan y la marca blanca actuales son controles de demostración. Faltan suscripciones y verificación de derechos en servidor.
+4. Antes de cobrar, implementa una función de servidor que valide el comercio, el plan contratado, el catálogo, el inventario, la moneda, el cambio y el envío. Recalcula los importes sin confiar en el navegador. Protege altas y solicitudes contra abuso, limita frecuencia, usa idempotencia, verificación de firma de webhooks, conciliación y devoluciones. Guarda el estado de pago y el plan real fuera de las columnas editables por el vendedor. Reduce inventario transaccionalmente. La activación de planes y marca blanca la gestiona el operador con RLS. Faltan suscripciones y verificación de derechos en servidor.
 5. No uses ventas reales hasta probar rechazo, cancelación, reintentos, pagos duplicados y reembolsos en sandbox. Revisa comisiones y requisitos vigentes con cada proveedor. El registro de prueba no garantiza aprobación ni procesamiento gratuito.
 
-## 7. Lista de verificación
+## 6. Lista de verificación
 
-- [ ] npm test pasa ocho pruebas y la compilación termina. No aparece el aviso del CDN de Tailwind.
+- [ ] npm test pasa doce pruebas y la compilación termina. No aparece el aviso del CDN de Tailwind.
 - [ ] Cambia de ES Colombia a EN US y EN EU. Recarga. Comprueba planes fijos, COP sin decimales y USD/EUR con dos.
 - [ ] Crea dos dueños en Supabase. Comprueba desde dos dispositivos que los productos persisten y los pedidos de uno no aparecen en el panel del otro.
 - [ ] En incógnito abre el enlace de una tienda. Prueba búsqueda, categoría, variante, límite de stock, eliminar del carrito, envío y umbral gratis.
@@ -99,7 +73,7 @@ El selector de pasarelas habilita métodos de prueba. **Ninguna cuenta ni clave 
 - [ ] COP ofrece Wompi y MercadoPago, USD/EUR Stripe, además de WhatsApp si está habilitado. Una pasarela desactivada debe desaparecer.
 - [ ] Desactiva cada módulo y vuelve a activarlo. Edita y borra un producto y un concepto. Prueba los cuatro formularios sin aceptar y verifica que no avanzan.
 - [ ] Solicita dos veces la misma cita. La segunda debe fallar. Elimina la primera y verifica que se libera el horario.
-- [ ] Con base 100000, revisión y urgencia, espera 130000. Guarda el PDF y revisa total, notas, referencia, datos de negocio y créditos. Activa marca blanca y repite.
+- [ ] Con dos unidades de 40000, zona 5000, recargo 3000 y umbral gratis de 100000, espera 88000 COP. Guarda el PDF y revisa total, notas, referencia, datos de negocio y créditos. Activa marca blanca en Super Admin y repite.
 - [ ] Verifica diseños móvil y escritorio, enlaces legales, identidad del operador, canales de reclamos y que los mensajes abren el número correcto. Revisa la consola del navegador.
 - [ ] Completa y audita el backend de pagos y la gestión de planes antes de ofrecer cobros o suscripciones.
 

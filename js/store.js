@@ -1,6 +1,6 @@
 import { state, read, write, record } from "./supabase-client.js";
 import { money, t, tr, convert, pref } from "./i18n.js";
-import { gateways, amounts } from "./payments.js";
+import { gateways, amounts, areas, purchase } from "./payments.js";
 import {
   $,
   modal,
@@ -18,7 +18,7 @@ import {
 } from "./app.js";
 const key = () => "cart:" + state.id;
 const price = (p) => convert(p.price, state.data.base);
-function items() {
+export function items() {
   const cart = read(key(), []);
   return cart.flatMap((row) => {
     const product = state.data.products.find((p) => p.id === row.id);
@@ -42,21 +42,41 @@ function change(id, variant, n) {
   drawer();
 }
 const available = (p) =>
-  p.stock -
-  items()
-    .filter((x) => x.id === p.id)
-    .reduce((v, x) => v + x.qty, 0);
+  state.data.inventory === false
+    ? Infinity
+    : p.stock -
+      items()
+        .filter((x) => x.id === p.id)
+        .reduce((v, x) => v + x.qty, 0);
 const image = (p) =>
   `<div class="stage">${p.image?.startsWith("https://") ? `<img alt="${e(p.name)}" referrerpolicy="no-referrer" src="${e(p.image)}">` : icon(["headphones", "watch", "backpack"].includes(p.icon) ? p.icon : "package")}</div>`;
 export function store(el) {
   const d = state.data;
   el.innerHTML = `<h1>${e(d.name)}</h1><p>${e(d.slogan)}</p>`;
   if (!d.shop) {
-    el.innerHTML += `<a class="primary" href="#services">${tr("services")}</a>`;
+    el.innerHTML += `<div class="grid2">${[
+      ["about", t("Quiénes somos", "About")],
+      ["story", t("Historia", "History")],
+      ["offer", t("Servicios", "Services")],
+      ["contactInfo", t("Contacto", "Contact")],
+    ]
+      .map(([key, label]) =>
+        d[key]
+          ? `<article><h2>${label}</h2><p style="white-space:pre-wrap">${e(d[key])}</p></article>`
+          : "",
+      )
+      .join(
+        "",
+      )}</div>${d.wa ? send(t("Quiero más información", "Please send more information")) : ""} ${d.plan === "pro" && d.agenda ? `<a class="btn" href="#services">${tr("services")}</a>` : ""}`;
     return;
   }
   el.innerHTML += `<div class="grid2">${field("search", t("Buscar", "Search"), "search", "", "optional")}
  ${select("filter", t("Categoría", "Category"), ["", ...new Set(d.products.map((p) => p.category))], "")}</div><div id="catalog" class="grid3"></div>`;
+  if (d.plan === "pro" && d.quote)
+    el.insertAdjacentHTML(
+      "beforeend",
+      `<a href="#services" class="btn">${t("Cotizar compra y envío", "Get purchase and delivery quote")}</a>`,
+    );
   const grid = () => {
     $("#catalog").innerHTML =
       d.products
@@ -99,16 +119,15 @@ export function drawer(checkout = false) {
     qty: r.qty,
     unit: price(r.product),
   }));
-  const subtotal = convert(
-    rows.reduce((s, r) => s + r.unit * r.qty, 0),
-    c,
+  const methods = gateways(c).filter((k) => d[k]);
+  if (d.cod) methods.push("COD");
+  const methodOptions = Object.fromEntries(
+    methods.map((k) => [
+      k,
+      k === "COD" ? t("Contraentrega", "Cash on delivery") : k,
+    ]),
   );
-  const shipping =
-    !cart.length || subtotal >= convert(d.free, d.base)
-      ? 0
-      : convert(d.shipping, d.base);
-  const total = convert(shipping + subtotal, c),
-    methods = gateways(c).filter((k) => d[k]);
+  const zoneOptions = Object.fromEntries(areas(d).map((a, i) => [i, a.name]));
   const valid = cart.every(
     (r) => available(r.product) >= 0 && price(r.product) > 0,
   );
@@ -117,7 +136,8 @@ export function drawer(checkout = false) {
  ${rows.map((r, i) => `<div class="line"><strong>${e(r.name)} · ${e(r.variant)}</strong><div class="row"><span>${r.qty} × ${money(r.unit)}</span><div><button data-i="${i}" data-n="-1">−</button><button data-i="${i}" data-n="1" ${available(cart[i].product) <= 0 ? "disabled" : ""}>+</button></div></div></div>`).join("") || `<p>${t("Tu carrito está vacío", "Your cart is empty")}</p>`}
  ${
    cart.length
-     ? `<p class="row">Subtotal <span>${money(subtotal)}</span></p><p class="row">${t("Envío", "Shipping")} <span>${money(shipping)}</span></p><h3 class="row">Total <span>${money(total)}</span></h3>
+     ? `<div id="receipt"></div>
+ ${d.plan === "pro" && d.quote ? `<a href="#services">${t("Cotizar carrito", "Quote cart")}</a>` : ""}
  ${
    !valid
      ? t("Revisa precios o existencias", "Check prices or stock")
@@ -127,7 +147,7 @@ export function drawer(checkout = false) {
          ? t("Sin métodos disponibles", "No payment methods")
          : `<form>${field("name", tr("name"))}${field("contact", "WhatsApp", "tel", "", 'pattern="[0-9]{8,15}"')}
  ${field("address", t("Dirección y ciudad", "Address and city"))}
- ${select("method", t("Método de pago", "Payment method"), methods)}
+ ${select("zone", t("Zona de envío", "Delivery area"), zoneOptions)}${select("method", t("Método de pago", "Payment method"), methodOptions)}
  <small>${t("Prueba sin cobro. El comercio debe confirmar disponibilidad y envío.", "Test without charge. Availability and shipping require merchant confirmation.")}</small>${legal()}
  <button class="primary">${t("Crear pedido pendiente", "Create pending order")}</button></form>`
  }`
@@ -135,6 +155,22 @@ export function drawer(checkout = false) {
  }`,
     "drawer",
   );
+  function recalc() {
+    const form = $("#drawer form");
+    const receipt = purchase(
+      d,
+      rows,
+      form?.elements.zone.value || 0,
+      form?.elements.method.value === "COD",
+      c,
+    );
+    if ($("#receipt"))
+      $("#receipt").innerHTML =
+        `<p class="row">Subtotal <span>${money(receipt.subtotal)}</span></p><p class="row">${t("Envío", "Delivery")} <span>${money(receipt.shipping)}</span></p>${receipt.cod ? `<p class="row">${t("Contraentrega", "Cash on delivery")} <span>${money(receipt.surcharge)}</span></p>` : ""}<h3 class="row">Total <span>${money(receipt.total)}</span></h3>`;
+    return receipt;
+  }
+  if ($("#drawer form")) $("#drawer form").oninput = recalc;
+  recalc();
   $("#currency").onclick = () => region(() => drawer(checkout));
   $("#drawer")
     .querySelectorAll("[data-n]")
@@ -148,11 +184,12 @@ export function drawer(checkout = false) {
   if ($("#checkout")) $("#checkout").onclick = () => drawer(true);
   if ($("#drawer form"))
     submit($("#drawer form"), async (v) => {
+      const receipt = recalc(),
+        total = receipt.total;
       const order = {
         ...v,
         rows,
-        shipping,
-        subtotal,
+        ...receipt,
         ...amounts(total, c, v.method, d.plan),
       };
       // Punto de integración en servidor: validar catálogo, stock, plan y destinatario de nuevo.

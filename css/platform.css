@@ -1,0 +1,224 @@
+@import url("./colombia.css");
+@import url("https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Montserrat:wght@400;600&family=Poppins:wght@400;600&display=swap");
+.plans button,
+.offer {
+  display: grid;
+  justify-content: stretch;
+  align-content: start;
+  padding: 24px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.plans button:hover,
+.offer:has(:checked) {
+  border-color: var(--accent);
+  background: #11201e;
+}
+.plans span {
+  margin-top: 12px;
+  color: var(--accent);
+  font-size: 12px;
+}
+.offer {
+  grid-template-columns: 24px 1fr;
+  align-items: start;
+  cursor: pointer;
+}
+.offer h3 {
+  margin-top: 0;
+}
+#superadmin {
+  display: block;
+}
+body[data-view="superadmin"] {
+  background: linear-gradient(110deg, #081513, transparent 60%), #09090b;
+}
+#shops {
+  max-height: 62vh;
+  overflow: auto;
+  padding: 10px;
+}
+#shops form {
+  padding: 20px 4px;
+}
+#superadmin .grid3 {
+  align-items: stretch;
+}
+#superadmin .grid3 article {
+  background: linear-gradient(140deg, #15191b, #101114);
+}
+#superadmin .grid3 h2 {
+  font-size: 25px;
+}
+#superadmin .grid2 {
+  margin: 10px 0;
+}
+body[data-view="creador"] {
+  background: #10171b var(--colombia) center center/cover no-repeat;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+body[data-view="creador"] header {
+  display: none;
+}
+body[data-view="creador"] main {
+  flex: 1;
+  display: grid;
+  align-items: center;
+}
+body[data-view="creador"] footer {
+  border: 0;
+  color: white;
+  text-shadow: 0 1px 4px #000;
+}
+#creador {
+  padding: 70px 0 26px;
+}
+#creador canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#creador .portrait {
+  position: relative;
+  max-width: 520px;
+  margin: auto;
+  isolation: isolate;
+  color: #fff;
+  text-shadow: 0 2px 5px #0b1016;
+}
+.portrait:before {
+  content: "";
+  position: absolute;
+  inset: -32px -36px;
+  z-index: -1;
+  background: #060c16cc;
+  filter: blur(25px);
+  border-radius: 15%;
+}
+#creador .portrait small,
+.portrait .place {
+  color: #ffe1af;
+}
+.portrait h1 {
+  font-size: clamp(34px, 3.7vw, 55px);
+  line-height: 1.07;
+  margin: 16px 0 24px;
+}
+.portrait p {
+  color: #f8fafc;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.portrait h3 {
+  font-size: 18px;
+}
+.social {
+  display: flex;
+  gap: 12px;
+  margin-top: 13px;
+}
+.social a,
+.return {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffffff45;
+  background: #ffffff16;
+}
+.social svg {
+  fill: currentColor;
+  width: 19px;
+  height: 19px;
+}
+.return {
+  position: absolute;
+  top: 26px;
+  left: 5%;
+  background: #0006;
+}
+body:is([data-view="store"], [data-view="services"]) {
+  background-color: var(--shop-bg, #09090b);
+  font-family: var(--shop-font, Inter), sans-serif;
+  color: var(--shop-ink, #fafafa);
+}
+body[data-custom="yes"]:is([data-view="store"], [data-view="services"]) {
+  background: var(--shop-bg);
+}
+:is(#store, #services) :is(h1, h2, h3),
+#preview {
+  font-family: var(--shop-font, inherit);
+}
+:is(#store, #services) :is(.card, article),
+.shop-preview {
+  background: var(--shop-card, var(--panel));
+  color: var(--card-ink, white);
+}
+:is(#store, #services) :is(.card, article) :is(small, label, p),
+#store > p,
+#services > p {
+  color: inherit;
+  opacity: 0.85;
+}
+:is([data-view="store"], [data-view="services"]) :is(header, dialog) {
+  color: #fafafa;
+}
+body[data-design="editorial"] #store h1 {
+  font-family: Lora, serif;
+  letter-spacing: -0.04em;
+  font-size: clamp(38px, 7vw, 88px);
+}
+body[data-design="editorial"] #catalog {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+body[data-design="compact"] #catalog {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr));
+  gap: 10px;
+}
+body[data-design="compact"] .stage {
+  height: 134px;
+}
+body[data-design="compact"] .stage img {
+  height: 120px;
+}
+body[data-design="compact"] .card {
+  padding: 14px;
+}
+#breakdown strong {
+  white-space: nowrap;
+}
+#estimate input[type="number"] {
+  width: 88px;
+}
+.shop-preview {
+  padding: 16px;
+  border-radius: 12px;
+}
+@media (max-width: 680px) {
+  #creador .portrait {
+    padding: 15px;
+  }
+  #creador {
+    overflow: clip;
+  }
+  .portrait p {
+    font-size: 15px;
+  }
+  .portrait:before {
+    inset: 0;
+    background: #050913d9;
+  }
+  #superadmin article {
+    padding: 14px;
+  }
+  header nav {
+    flex-wrap: wrap;
+  }
+}
