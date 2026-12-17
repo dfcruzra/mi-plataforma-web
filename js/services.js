@@ -1,3 +1,64 @@
+import { areas, purchase } from "./payments.js";
+import { items } from "./store.js";
+function quoteFields(d) {
+  const cart = items();
+  return `<article><h2>${icon("package")} ${t("Cotizar compra", "Purchase quote")}</h2><form id="estimate">
+ ${d.products
+   .map((p, i) => {
+     const qty = cart
+       .filter((r) => r.id === p.id)
+       .reduce((n, r) => n + r.qty, 0);
+     return `<label class="row line"><span>${e(p.name)}<small>${money(convert(p.price, d.base))}</small></span>
+ <input required type="number" min="0" max="${d.inventory === false ? 9999 : Number(p.stock)}" step="1" name="qty${i}" value="${qty}"></label>`;
+   })
+   .join("")}
+ ${select("zone", t("Zona de envío", "Delivery area"), Object.fromEntries(areas(d).map((z, i) => [i, z.name])))}
+ ${d.cod ? `<label class="toggle"><input type="checkbox" name="cod">${t("Contraentrega", "Cash on delivery")} (+${money(convert(d.codFee, d.base))})</label>` : ""}
+ <div id="breakdown"></div>${contact()}
+ <label>${t("Notas y variantes", "Notes and variants")}<textarea name="notes" maxlength="900">${e(
+   cart
+     .filter((r) => r.variant)
+     .map((r) => r.product.name + " · " + r.qty + " × " + r.variant)
+     .join("\n"),
+ )}</textarea></label>
+ ${legal()}
+ <button class="primary" value="pdf">${t("Descargar cotización en PDF", "Download quote as PDF")}</button>
+ <button value="wa">${t("Enviar resumen por WhatsApp", "Send summary via WhatsApp")}</button></form></article>`;
+}
+function estimate(form, d) {
+  const v = form.elements;
+  const rows = d.products
+    .map((p, i) => ({
+      id: p.id,
+      name: p.name,
+      qty: Number(v["qty" + i].value),
+      unit: convert(p.price, d.base),
+    }))
+    .filter((r) => r.qty > 0);
+  const bill = purchase(d, rows, v.zone.value, !!v.cod?.checked);
+  const lines = [
+    ...rows.map((r) => [
+      r.name + " · " + r.qty + " × " + money(r.unit),
+      r.qty * r.unit,
+    ]),
+    ["Subtotal", bill.subtotal],
+    [t("Envío", "Delivery") + " · " + bill.zone, bill.shipping],
+  ];
+  if (bill.cod)
+    lines.push([t("Contraentrega", "Cash on delivery"), bill.surcharge]);
+  lines.push(["Total", bill.total]);
+  $("#breakdown").innerHTML = lines
+    .map(
+      ([k, n]) =>
+        `<div class="row line"><span>${e(k)}</span><strong>${money(n)}</strong></div>`,
+    )
+    .join("");
+  return {
+    ...bill,
+    rows,
+    summary: lines.map(([k, n]) => k + " · " + money(n)).join("\n"),
+  };
+}
 import { state, record } from "./supabase-client.js";
 import { money, t, tr, convert, pref } from "./i18n.js";
 import {
@@ -23,7 +84,9 @@ export function services(el) {
   const d = state.data,
     all = d.concepts;
   el.innerHTML = `<h1>${tr("services")}</h1><p>${e(d.name)}</p>`;
-  if (d.plan !== "pro" || (!d.agenda && !d.quote) || !all.length) {
+  const booking = d.agenda && all.length,
+    quote = d.shop && d.quote && d.products.length;
+  if (d.plan !== "pro" || (!booking && !quote)) {
     el.innerHTML += `<article>${t("Sin servicios disponibles", "No services available")}</article>`;
     return;
   }
@@ -40,7 +103,7 @@ export function services(el) {
     );
   el.innerHTML += `<div class="grid2">
  ${
-   d.agenda
+   booking
      ? `<article><h2>${icon("calendar-days")} ${t("Agenda de citas", "Appointments")}</h2>
  <form id="appointment">${options()}${contact()}
  ${field("date", t("Fecha", "Date"), "date", today(), `min="${today()}"`)}
@@ -52,20 +115,8 @@ export function services(el) {
  ${legal()}<button class="primary">${t("Solicitar cita", "Request appointment")}</button></form></article>`
      : ""
  }
- ${
-   d.quote
-     ? `<article><h2>${icon("file-text")} ${t("Cotizador Pro", "Pro quotes")}</h2>
- <form id="estimate">${options()}${contact()}
- ${field("qty", t("Cantidad o tamaño", "Quantity or size"), "number", 1, 'min="0.01" step="0.01" max="10000"')}
- <label class="toggle"><input type="checkbox" name="extra">${t("Revisión adicional", "Extra revision")} (+10%)</label>
- <label class="toggle"><input type="checkbox" name="urgent">${t("Urgencia", "Rush")} (+20%)</label>
- <label>${t("Notas", "Notes")}<textarea name="notes" maxlength="900"></textarea></label>
- <div id="breakdown"></div>${legal()}
- <button class="primary" value="pdf">${t("Descargar cotización en PDF", "Download quote as PDF")}</button>
- <button value="wa">${t("Enviar resumen por WhatsApp", "Send summary via WhatsApp")}</button></form></article>`
-     : ""
- }</div>`;
-  if (d.agenda)
+ ${quote ? quoteFields(d) : ""}</div>`;
+  if (booking)
     submit($("#appointment"), async (v) => {
       const slot = new Date(v.date + "T" + v.time + ":00-05:00");
       if (slot <= new Date())
@@ -86,54 +137,22 @@ export function services(el) {
         `<h2>${t("Solicitud de cita", "Appointment request")}</h2><p>${e(s.name)} · ${v.date} · ${v.time} (CO)</p><small>${item.id}</small>${send(`${v.name} · ${s.name} · ${v.date} ${v.time} (CO)`)}`,
       );
     });
-  if (!d.quote) return;
+  if (!quote) return;
   const form = $("#estimate");
-  function calc() {
-    const v = form.elements,
-      s = all[v.concept.value],
-      c = pref.currency;
-    const round = (n) => convert(n, c),
-      price = convert(s.price, d.base),
-      base = round(price * Number(v.qty.value)),
-      extra = v.extra.checked ? round(base * 0.1) : 0,
-      urgent = v.urgent.checked ? round(base * 0.2) : 0,
-      total = round(base + extra + urgent);
-    const rows = [
-      [
-        s.name + " · " + v.qty.value + " " + tr(s.unit) + " × " + money(price),
-        base,
-      ],
-      [t("Extras", "Extras"), extra],
-      [t("Urgencia", "Rush"), urgent],
-      ["Total", total],
-    ];
-    $("#breakdown").innerHTML = rows
-      .map(
-        ([k, n]) =>
-          `<div class="row line"><span>${e(k)}</span><strong>${money(n)}</strong></div>`,
-      )
-      .join("");
-    return {
-      concept: s.name,
-      price,
-      base,
-      extra,
-      urgent,
-      total,
-      currency: c,
-      summary: rows.map(([k, n]) => k + " · " + money(n)).join("\n"),
-    };
-  }
+  const calc = () => estimate(form, d);
   form.oninput = calc;
   calc();
   submit(form, async (v, button) => {
     const result = calc();
-    if (!result.total) throw Error(t("Valor demasiado bajo", "Value too low"));
+    if (!result.total)
+      throw Error(
+        t("Selecciona al menos un producto", "Select at least one product"),
+      );
     const item = await record("quote", { ...v, ...result });
     const ref = item.id.slice(0, 8).toUpperCase();
     const note = t(
-      "Estimación sujeta a confirmación del alcance y disponibilidad.",
-      "Estimate subject to scope and availability confirmation.",
+      "Estimación sujeta a confirmación de envío y existencias.",
+      "Estimate subject to shipping and stock confirmation.",
     );
     if (button?.value === "wa")
       return modal(
