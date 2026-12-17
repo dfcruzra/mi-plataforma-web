@@ -129,7 +129,8 @@ export async function connect() {
         ...(state.upgraded || !db ? { slug, site_type } : {}),
       };
       if (db) {
-        const result = await db.from("shops").insert(row);
+        const {revision: initialRevision,...insertable}=row;
+        const result = await db.from("shops").insert(insertable);
         if (result.error?.code === "23505") {
           row = null;
           continue;
