@@ -222,3 +222,17 @@ body[data-design="compact"] .card {
     flex-wrap: wrap;
   }
 }
+
+/* Espacio para la insignia de alojamiento sin tapar los enlaces legales. */
+footer.wrap {
+  padding-bottom: 76px;
+}
+@media (min-width: 1150px) {
+  footer.wrap {
+    padding-right: 180px;
+    padding-bottom: 30px;
+  }
+}
+.portrait h1 {
+  text-wrap: balance;
+}
