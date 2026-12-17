@@ -5,7 +5,7 @@ export const CREATOR_INFO = {
   github: "https://github.com/dfcruzra/mi-plataforma-web",
   origen: "Florencia, Caquetá, Colombia",
 };
-export const SUPABASE_URL = "https://ugrdckuymfelhcjbdtjd.supabase.co/rest/v1/";
+export const SUPABASE_URL = "https://ugrdckuymfelhcjbdtjd.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_n7x3xJwow4rnO3dGeWWFzw_9wekl65O";
 // COP por unidad. Tarifas comerciales fijas independientes del cambio.
 export const rates = { COP: 1, USD: 4000, EUR: 4400 };
